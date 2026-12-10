@@ -37,3 +37,15 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | Shared project settings in `.idea/` are committed | They keep the build setup, code style and inspections the same after a fresh clone. |
 | `.idea/deploymentTargetSelector.xml` is ignored | It records which phone or emulator was last picked, so it changes often and only matters on one computer. |
+
+## 2026-12-10: Tabs at the bottom
+
+| Decision | Reason |
+|---|---|
+| The three tabs are in a bar at the bottom of the screen | Easy to reach with a thumb. |
+
+## 2026-12-10: Swamp witch colors, for now
+
+| Decision | Reason |
+|---|---|
+| Use the "Swamp witch" colors (purple, olive, orange-brown) instead of mostly green and brown | Picked after trying three themes on the preview screen. To be revisited (issue #2). |

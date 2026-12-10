@@ -1,12 +1,12 @@
 # How FocusToad works
 
-This describes the agreed design. Nothing here is built yet; see the [roadmap](roadmap.md) for progress.
+This describes the agreed design. Not all of it is built yet; see the [roadmap](roadmap.md) for progress.
 
 FocusToad is a personal app that blocks chosen apps. It is in English and targets Android 16 or newer.
 
 ## Screens
 
-The app has three tabs, plus a settings screen behind a gear icon.
+The app has three tabs in a bar at the bottom, plus a settings screen behind a gear icon.
 
 ### Tab 1: NFC
 
@@ -48,7 +48,7 @@ Opening a blocked app shows a full screen with:
 
 ## Theme
 
-The theme is a toad: greens and browns, with pops of purple.
+The theme is a swamp-witch toad: mostly purple, with olive green and orange-brown. The colors may still change (issue #2 in [ISSUES.md](../ISSUES.md)).
 
 - **Day** is light and **night** is dark. You set when night starts and ends in settings; the phone's dark mode is ignored.
 - Each has its own background picture, drawn by you. Buttons and other colors change along with it.

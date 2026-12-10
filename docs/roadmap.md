@@ -8,7 +8,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Decide which `.idea` files belong in git (issue #1)
 
 ## 1. Choose apps
-- [ ] Toad theme colors (day and night) and shared buttons, cards and tabs
+- [x] Toad theme colors (day and night) and shared buttons, cards and tabs
 - [ ] Three-tab layout
 - [ ] List installed apps
 - [ ] Pick apps for NFC blocking and save the choice
