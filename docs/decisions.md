@@ -22,3 +22,11 @@ Why things are the way they are. Add new entries at the bottom.
 | Random message on the blocked screen | More fun than the same line every time. |
 | Styling kept in one place, with shared components | A cozy pixel-game look can be added later without rewriting screens. |
 | Issues tracked in `ISSUES.md`, not GitHub Issues | Everything stays in the repository. |
+
+## 2026-12-10: How roadmap work is done
+
+| Decision | Reason |
+|---|---|
+| Claude writes one roadmap item at a time, then waits while it is tested | Small steps are easier to test and to ask questions about. |
+| The workflow is written in `CLAUDE.md`, not made into a skill | It should apply in every session without being asked for. `CLAUDE.md` is always loaded; a skill is loaded only when needed, and these few steps don't justify one. |
+| A Sonnet `reviewer` subagent checks changes before they are committed | A fresh pair of eyes catches problems that testing on the phone can miss. |

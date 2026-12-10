@@ -1,6 +1,6 @@
 # Roadmap
 
-Tick items off as they are finished. Each milestone is done when it works on the phone and the docs are up to date.
+Work on one item at a time, and tick it off once it has been tested (see "Working through the roadmap" in [CLAUDE.md](../CLAUDE.md)). Each milestone is done when it works on the phone and the docs are up to date.
 
 ## 0. Setup
 - [x] Write design docs

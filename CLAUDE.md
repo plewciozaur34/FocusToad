@@ -36,7 +36,7 @@ NFC and app blocking need to be checked on a real phone.
 
 ## After each change
 
-- Tick finished items in `docs/roadmap.md`.
+- Tick items in `docs/roadmap.md` once I have tested them and said they work.
 - Update `docs/how-it-works.md` if behavior changed, and add to `docs/decisions.md` if a choice was made.
 - Add user-visible changes to `CHANGELOG.md`.
 - Record new problems in `ISSUES.md`; move fixed ones to Done.
@@ -44,3 +44,17 @@ NFC and app blocking need to be checked on a real phone.
 ## Working with me
 
 - Ask clarifying questions when the design is unclear, instead of guessing.
+
+### Working through the roadmap
+
+You write the code; I test it and ask questions about it. For each item:
+
+1. Take the next unticked item in `docs/roadmap.md`, or the one I name. Only one item at a time.
+2. Write the code, then build it and run the unit tests.
+3. Tell me what you changed, in which files, and how to test it: the steps to follow and what I should see. If there is nothing to see on the phone yet, say how else I can check it.
+4. Stop and wait. Answer my questions about the code, and fix what doesn't work.
+5. When I say it works, run the `reviewer` subagent (`.claude/agents/reviewer.md`, uses Sonnet) on the uncommitted changes.
+6. Fix the issues it finds, then build and run the unit tests again. Tell me what it found and what you fixed. If a fix changes how the app behaves, ask me to test it again. If you think a finding is wrong, tell me why instead of fixing it.
+7. Tick the item and ask me whether to commit. Don't start the next item until I ask.
+
+Also run the `reviewer` subagent before any other commit that changes code, or whenever I ask for a review.
