@@ -5,13 +5,11 @@
     <string name="tab_schedule">Schedule</string>
     <string name="tab_limit">Daily limit</string>
 
-    <!-- Temporary screen for trying out the theme. -->
-    <string name="demo_card_title">Toad theme preview</string>
-    <string name="demo_card_body">Ribbit. This is what cards and buttons look like.</string>
-    <string name="demo_selected_tab">Selected tab: %1$s</string>
-    <string name="demo_main_button">Main button</string>
-    <string name="demo_secondary_button">Secondary button</string>
-    <string name="demo_disabled_button">Disabled button</string>
-    <string name="demo_show_night">Show night</string>
-    <string name="demo_show_day">Show day</string>
+    <string name="nfc_empty">The apps your NFC tag blocks will show up here.</string>
+    <string name="schedule_empty">Your scheduled blocks will show up here.</string>
+    <string name="limit_empty">Your daily limits will show up here.</string>
+
+    <!-- Temporary button for checking both sets of colors. -->
+    <string name="temp_show_night">Show night</string>
+    <string name="temp_show_day">Show day</string>
 </resources>
