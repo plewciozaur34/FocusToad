@@ -30,3 +30,10 @@ Why things are the way they are. Add new entries at the bottom.
 | Claude writes one roadmap item at a time, then waits while it is tested | Small steps are easier to test and to ask questions about. |
 | The workflow is written in `CLAUDE.md`, not made into a skill | It should apply in every session without being asked for. `CLAUDE.md` is always loaded; a skill is loaded only when needed, and these few steps don't justify one. |
 | A Sonnet `reviewer` subagent checks changes before they are committed | A fresh pair of eyes catches problems that testing on the phone can miss. |
+
+## 2026-12-10: Android Studio files in git
+
+| Decision | Reason |
+|---|---|
+| Shared project settings in `.idea/` are committed | They keep the build setup, code style and inspections the same after a fresh clone. |
+| `.idea/deploymentTargetSelector.xml` is ignored | It records which phone or emulator was last picked, so it changes often and only matters on one computer. |

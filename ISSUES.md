@@ -20,11 +20,12 @@ Template:
 
 ## Open
 
+Nothing open.
+
+## Done
+
 ### #1: Decide which `.idea` files belong in git
 - **Type:** task
 - **Found:** 2026-12-10
 - **Details:** Android Studio changed `.idea/gradle.xml` and `.idea/misc.xml` and created new files in `.idea/` that git does not track. Each should be committed or added to `.gitignore`.
-
-## Done
-
-Nothing yet.
+- **Fixed:** 2026-12-10. Shared project settings are committed; `deploymentTargetSelector.xml` is ignored.

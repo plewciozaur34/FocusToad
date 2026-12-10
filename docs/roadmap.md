@@ -5,7 +5,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 ## 0. Setup
 - [x] Write design docs
 - [x] Set up issue tracking in [ISSUES.md](../ISSUES.md)
-- [ ] Decide which `.idea` files belong in git (issue #1)
+- [x] Decide which `.idea` files belong in git (issue #1)
 
 ## 1. Choose apps
 - [ ] Toad theme colors (day and night) and shared buttons, cards and tabs
