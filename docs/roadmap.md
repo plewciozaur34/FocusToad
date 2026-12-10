@@ -10,7 +10,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 ## 1. Choose apps
 - [x] Toad theme colors (day and night) and shared buttons, cards and tabs
 - [x] Three-tab layout
-- [ ] List installed apps
+- [x] List installed apps
 - [ ] Pick apps for NFC blocking and save the choice
 
 ## 2. Blocking

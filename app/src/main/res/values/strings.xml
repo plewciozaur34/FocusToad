@@ -9,6 +9,9 @@
     <string name="schedule_empty">Your scheduled blocks will show up here.</string>
     <string name="limit_empty">Your daily limits will show up here.</string>
 
+    <string name="choose_apps">Choose apps</string>
+    <string name="back">Back</string>
+
     <!-- Temporary button for checking both sets of colors. -->
     <string name="temp_show_night">Show night</string>
     <string name="temp_show_day">Show day</string>

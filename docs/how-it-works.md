@@ -14,6 +14,11 @@ The app has three tabs in a bar at the bottom, plus a settings screen behind a g
 - Shows the apps it blocks.
 - **Turn on:** tap the NFC tag, or press the button in the app.
 - **Turn off:** tap the NFC tag.
+- **Choose apps:** a button that opens the app list.
+
+### App list
+
+A full screen listing every app that has an icon in the phone's app drawer, except FocusToad, sorted by name.
 
 ### Tab 2: Schedule
 

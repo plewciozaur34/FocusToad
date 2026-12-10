@@ -49,3 +49,10 @@ Why things are the way they are. Add new entries at the bottom.
 | Decision | Reason |
 |---|---|
 | Use the "Swamp witch" colors (purple, olive, orange-brown) instead of mostly green and brown | Picked after trying three themes on the preview screen. To be revisited (issue #2). |
+
+## 2026-12-10: App list
+
+| Decision | Reason |
+|---|---|
+| Apps are chosen on a separate full screen, not on the tab itself | The list is long, and schedules and daily limits can reuse the screen. |
+| Only apps with an app drawer icon are listed | Those are the ones that can be opened. It also avoids asking for permission to see every installed package. |

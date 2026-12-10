@@ -28,6 +28,13 @@ private enum class MainTab(@param:StringRes val label: Int, @param:DrawableRes v
 @Composable
 fun MainScreen(isNight: Boolean, onToggleNight: () -> Unit) {
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.Nfc) }
+    var choosingApps by rememberSaveable { mutableStateOf(false) }
+
+    // The app list takes over the whole screen, so the tab bar is not shown with it.
+    if (choosingApps) {
+        ChooseAppsScreen(onBack = { choosingApps = false })
+        return
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -41,7 +48,12 @@ fun MainScreen(isNight: Boolean, onToggleNight: () -> Unit) {
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding)
         when (selectedTab) {
-            MainTab.Nfc -> NfcScreen(isNight, onToggleNight, modifier)
+            MainTab.Nfc -> NfcScreen(
+                isNight = isNight,
+                onToggleNight = onToggleNight,
+                onChooseApps = { choosingApps = true },
+                modifier = modifier
+            )
             MainTab.Schedule -> ScheduleScreen(modifier)
             MainTab.Limit -> LimitScreen(modifier)
         }

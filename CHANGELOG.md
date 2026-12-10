@@ -7,3 +7,4 @@ What changed in each version of FocusToad.
 - Added design documentation and roadmap.
 - Added the toad theme with day and night colors.
 - Added the three tabs: NFC, Schedule and Daily limit. They are empty for now. The NFC tab has a temporary button to switch between day and night.
+- Added a "Choose apps" button on the NFC tab that opens a list of the apps on the phone. Picking them is not possible yet.
