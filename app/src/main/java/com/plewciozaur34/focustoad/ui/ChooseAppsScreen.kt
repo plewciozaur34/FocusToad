@@ -1,14 +1,11 @@
 package com.plewciozaur34.focustoad.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,27 +13,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
-import com.plewciozaur34.focustoad.apps.loadInstalledApps
-import com.plewciozaur34.focustoad.ui.components.ToadCard
+import com.plewciozaur34.focustoad.ui.components.ToadCheckCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 
-/** A full-screen list of the apps on the phone. */
+/**
+ * A full-screen list of the apps on the phone, where you tick the ones to block.
+ * [apps] is null while the list is still loading.
+ */
 @Composable
-fun ChooseAppsScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    // null while the list is still loading.
-    val apps by produceState<List<InstalledApp>?>(initialValue = null) {
-        value = loadInstalledApps(context)
-    }
+fun ChooseAppsScreen(
+    apps: List<InstalledApp>?,
+    chosen: Set<String>,
+    onChosenChange: (Set<String>) -> Unit,
+    onBack: () -> Unit
+) {
     // Makes the phone's back gesture return to the tabs instead of closing FocusToad.
     BackHandler(onBack = onBack)
 
@@ -59,8 +55,7 @@ fun ChooseAppsScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.primary
             )
 
-            val loadedApps = apps
-            if (loadedApps == null) {
+            if (apps == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             } else {
                 // A LazyColumn only draws the rows on screen, so a long list stays smooth.
@@ -68,25 +63,21 @@ fun ChooseAppsScreen(onBack: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
-                    items(loadedApps, key = { it.packageName }) { AppRow(it) }
+                    items(apps, key = { it.packageName }) { app ->
+                        ToadCheckCard(
+                            checked = app.packageName in chosen,
+                            onCheckedChange = { checked ->
+                                onChosenChange(
+                                    if (checked) chosen + app.packageName
+                                    else chosen - app.packageName
+                                )
+                            }
+                        ) {
+                            AppLabel(app)
+                        }
+                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AppRow(app: InstalledApp) {
-    ToadCard {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            app.icon?.let {
-                // No description, because the name next to it already says what the app is.
-                Image(it, contentDescription = null, modifier = Modifier.size(40.dp))
-            }
-            Text(app.name)
         }
     }
 }

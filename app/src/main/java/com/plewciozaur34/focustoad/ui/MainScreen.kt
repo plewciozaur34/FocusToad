@@ -8,11 +8,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import com.plewciozaur34.focustoad.R
+import com.plewciozaur34.focustoad.apps.InstalledApp
+import com.plewciozaur34.focustoad.apps.loadInstalledApps
 import com.plewciozaur34.focustoad.ui.components.ToadTab
 import com.plewciozaur34.focustoad.ui.components.ToadTabBar
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
@@ -26,13 +31,32 @@ private enum class MainTab(@param:StringRes val label: Int, @param:DrawableRes v
 
 /** The tab bar at the bottom, with the selected tab's screen above it. */
 @Composable
-fun MainScreen(isNight: Boolean, onToggleNight: () -> Unit) {
+fun MainScreen(
+    nfcApps: Set<String>,
+    onNfcAppsChange: (Set<String>) -> Unit,
+    isNight: Boolean,
+    onToggleNight: () -> Unit
+) {
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.Nfc) }
     var choosingApps by rememberSaveable { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    // Previews in Android Studio have no phone to ask for its apps.
+    val isPreview = LocalInspectionMode.current
+    // null while the list is still loading. It is loaded again whenever the app list is
+    // opened or closed, so newly installed apps show up.
+    val installedApps by produceState<List<InstalledApp>?>(initialValue = null, choosingApps) {
+        value = if (isPreview) emptyList() else loadInstalledApps(context)
+    }
+
     // The app list takes over the whole screen, so the tab bar is not shown with it.
     if (choosingApps) {
-        ChooseAppsScreen(onBack = { choosingApps = false })
+        ChooseAppsScreen(
+            apps = installedApps,
+            chosen = nfcApps,
+            onChosenChange = onNfcAppsChange,
+            onBack = { choosingApps = false }
+        )
         return
     }
 
@@ -49,6 +73,8 @@ fun MainScreen(isNight: Boolean, onToggleNight: () -> Unit) {
         val modifier = Modifier.padding(innerPadding)
         when (selectedTab) {
             MainTab.Nfc -> NfcScreen(
+                apps = installedApps,
+                chosen = nfcApps,
                 isNight = isNight,
                 onToggleNight = onToggleNight,
                 onChooseApps = { choosingApps = true },
@@ -64,7 +90,7 @@ fun MainScreen(isNight: Boolean, onToggleNight: () -> Unit) {
 @Composable
 private fun MainScreenDayPreview() {
     FocusToadTheme(isNight = false) {
-        MainScreen(isNight = false, onToggleNight = {})
+        MainScreen(nfcApps = emptySet(), onNfcAppsChange = {}, isNight = false, onToggleNight = {})
     }
 }
 
@@ -72,6 +98,6 @@ private fun MainScreenDayPreview() {
 @Composable
 private fun MainScreenNightPreview() {
     FocusToadTheme(isNight = true) {
-        MainScreen(isNight = true, onToggleNight = {})
+        MainScreen(nfcApps = emptySet(), onNfcAppsChange = {}, isNight = true, onToggleNight = {})
     }
 }

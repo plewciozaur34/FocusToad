@@ -56,3 +56,10 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | Apps are chosen on a separate full screen, not on the tab itself | The list is long, and schedules and daily limits can reuse the screen. |
 | Only apps with an app drawer icon are listed | Those are the ones that can be opened. It also avoids asking for permission to see every installed package. |
+
+## 2026-12-10: Saving the chosen apps
+
+| Decision | Reason |
+|---|---|
+| Each tick is saved straight away, with no Save button | One step less, and nothing gets lost by going back. |
+| Stored with Android's SharedPreferences | A short list of package names doesn't need a database or an extra library. |

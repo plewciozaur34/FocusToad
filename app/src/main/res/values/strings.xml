@@ -5,7 +5,8 @@
     <string name="tab_schedule">Schedule</string>
     <string name="tab_limit">Daily limit</string>
 
-    <string name="nfc_empty">The apps your NFC tag blocks will show up here.</string>
+    <string name="nfc_apps_title">Blocked by your NFC tag</string>
+    <string name="nfc_empty">No apps chosen yet.</string>
     <string name="schedule_empty">Your scheduled blocks will show up here.</string>
     <string name="limit_empty">Your daily limits will show up here.</string>
 

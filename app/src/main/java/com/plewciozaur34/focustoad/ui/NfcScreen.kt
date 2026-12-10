@@ -1,16 +1,26 @@
 package com.plewciozaur34.focustoad.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
+import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 
+/** [apps] is every app on the phone, or null while the list is still loading. */
 @Composable
 fun NfcScreen(
+    apps: List<InstalledApp>?,
+    chosen: Set<String>,
     isNight: Boolean,
     onToggleNight: () -> Unit,
     onChooseApps: () -> Unit,
@@ -18,7 +28,25 @@ fun NfcScreen(
 ) {
     TabScreen(R.string.tab_nfc, modifier) {
         ToadCard {
-            Text(stringResource(R.string.nfc_empty))
+            Text(
+                text = stringResource(R.string.nfc_apps_title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            // A chosen app that has since been uninstalled is not in the list, so it isn't shown.
+            val chosenApps = apps?.filter { it.packageName in chosen }
+            when {
+                chosen.isEmpty() -> Text(stringResource(R.string.nfc_empty))
+                chosenApps == null -> CircularProgressIndicator()
+                chosenApps.isEmpty() -> Text(stringResource(R.string.nfc_empty))
+                else -> chosenApps.forEach { app ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        AppLabel(app)
+                    }
+                }
+            }
             ToadButton(stringResource(R.string.choose_apps), onClick = onChooseApps)
         }
         // Temporary, until day and night follow the times in settings.
