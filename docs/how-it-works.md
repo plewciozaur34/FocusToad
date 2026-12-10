@@ -1,0 +1,126 @@
+# How FocusToad works
+
+This describes the agreed design. Nothing here is built yet; see the [roadmap](roadmap.md) for progress.
+
+FocusToad is a personal app that blocks chosen apps. It is in English and targets Android 16 or newer.
+
+## Screens
+
+The app has three tabs, plus a settings screen behind a gear icon.
+
+### Tab 1: NFC
+
+- Shows whether NFC blocking is **on** or **off**.
+- Shows the apps it blocks.
+- **Turn on:** tap the NFC tag, or press the button in the app.
+- **Turn off:** tap the NFC tag.
+
+### Tab 2: Schedule
+
+- A list of time periods.
+- Each period has its own weekdays, start time, end time and apps.
+- A period can run overnight, for example 23:00–07:00.
+
+Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
+
+### Tab 3: Daily limit
+
+- A list of limits.
+- Each limit covers one app, or a group of apps that share the time.
+- Each limit shows the time used today, for example "18 of 30 min".
+- Used time resets at midnight.
+
+### Settings
+
+- Length of the emergency break.
+- Lost-tag reset.
+- When night starts and ends.
+
+### Blocked screen
+
+Opening a blocked app shows a full screen with:
+
+- a PNG picture built into the app, with a day version and a night version (the same pictures for every type of block),
+- a message picked at random from a short list, for example "Ribbit. Back to work.",
+- why the app is blocked (NFC, schedule or daily limit),
+- when it unblocks,
+- a button to go to the home screen.
+
+## Theme
+
+The theme is a toad: greens and browns, with pops of purple.
+
+- **Day** is light and **night** is dark. You set when night starts and ends in settings; the phone's dark mode is ignored.
+- Each has its own background picture, drawn by you. Buttons and other colors change along with it.
+
+### Pictures needed
+
+| Picture | Used for |
+|---|---|
+| Day background | App screens during the day |
+| Night background | App screens at night |
+| Day blocked screen | Blocked screen during the day |
+| Night blocked screen | Blocked screen at night |
+
+Placeholders are used until the real ones are ready.
+
+### Changing the look later
+
+A cozy, pixel-game style is planned for later. To make that a swap and not a rewrite:
+
+- Colors, fonts and corner shapes are defined only in the theme files (`ui/theme/`). Screens never set their own.
+- Buttons, cards and tabs are FocusToad's own components, used by every screen, so restyling one changes it everywhere.
+- Pictures are separate files that can be replaced without touching code.
+- All text, including the random messages, lives in `strings.xml`.
+- Android's automatic wallpaper-based colors (dynamic color) are turned off, so the toad colors always show.
+
+## Blocking rules
+
+1. An app is blocked if **any** rule blocks it: NFC, a schedule or a daily limit.
+2. The NFC tag only controls NFC blocking. It does not lift schedules or limits.
+3. While a block is active, its settings can only be made stricter. You can add apps, but you cannot remove apps, raise a limit or delete a schedule. The emergency break length also cannot be changed.
+
+## Emergency break
+
+- Pauses **all** blocks for the length set in settings.
+- Can be used once a day. It becomes available again at midnight.
+
+## Lost tag
+
+- Requesting a reset turns NFC blocking off 24 hours later.
+- You can cancel the request. Tapping the tag cancels it automatically.
+
+## Warnings
+
+A notification appears 5 minutes before a daily limit runs out or a scheduled block starts.
+
+## Under the hood
+
+```
+NFC tap ──────┐
+Schedule ─────┼─► Rules: blocked now? ◄── Accessibility Service (app opened)
+Daily limit ──┘            │
+                           └─► yes: show the blocked screen
+```
+
+| Part | What it does |
+|---|---|
+| NFC handling | Reads the tag, checks it is the registered one, switches NFC blocking. Works when FocusToad is closed, as long as the phone is unlocked. |
+| Rules | One place that answers "is this app blocked right now?" from the NFC state, schedules, limits and emergency break. |
+| Accessibility Service | Notices which app is in the foreground and shows the blocked screen. Must also act when time runs out while an app is already open. |
+| Usage tracking | Reads how long each app was used today, using Android's usage statistics. |
+| Storage | Keeps settings and state on the phone, so they survive a restart. |
+| UI | Kotlin and Jetpack Compose. |
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| Accessibility service | To know which app is open |
+| Usage access | To count time for daily limits |
+| NFC | To read the tag |
+| Notifications | For the 5-minute warnings |
+
+## Limitations
+
+Version 1 does not stop you from turning off the accessibility service or uninstalling FocusToad.

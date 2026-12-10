@@ -1,0 +1,51 @@
+# Roadmap
+
+Tick items off as they are finished. Each milestone is done when it works on the phone and the docs are up to date.
+
+## 0. Setup
+- [x] Write design docs
+- [x] Set up issue tracking in [ISSUES.md](../ISSUES.md)
+- [ ] Decide which `.idea` files belong in git (issue #1)
+
+## 1. Choose apps
+- [ ] Toad theme colors (day and night) and shared buttons, cards and tabs
+- [ ] Three-tab layout
+- [ ] List installed apps
+- [ ] Pick apps for NFC blocking and save the choice
+
+## 2. Blocking
+- [ ] Accessibility service that detects the open app
+- [ ] Blocked screen with placeholder picture and random message
+- [ ] On/off button on the NFC tab (turning off is temporary, for testing)
+
+## 3. NFC
+- [ ] Register a tag
+- [ ] Tap to turn blocking on and off, also when the app is closed
+- [ ] Remove the in-app "off" button
+
+## 4. Reliability
+- [ ] Walkthrough for granting permissions
+- [ ] Blocking survives a phone restart
+- [ ] Only allow stricter edits while a block is active
+- [ ] Settings screen
+- [ ] Day/night switching at times set in settings, with placeholder backgrounds
+- [ ] Emergency break, once a day
+- [ ] Lost-tag reset after 24 hours
+
+## 5. Schedules
+- [ ] Create, edit and delete time periods with weekdays and apps
+- [ ] Block during periods, including overnight ones
+- [ ] Warning 5 minutes before a period starts
+
+## 6. Daily limits
+- [ ] Create limits for one app or a group
+- [ ] Show time used today
+- [ ] Block when the limit runs out, even if the app is open
+- [ ] Warning 5 minutes before the limit runs out
+
+## 7. Polish
+- [ ] Add the real background and blocked-screen pictures (day and night)
+
+## Later ideas
+- Cozy pixel-game look (pixel font, pixel-art buttons)
+- Protection against disabling or uninstalling the app during a block
