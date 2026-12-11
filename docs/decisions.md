@@ -77,3 +77,18 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | The accessibility service only hears about new windows and cannot read the screen | Knowing which app opened is all that blocking needs. |
 | Only full app screens count, not the keyboard or the notification shade | They appear on top of an app without leaving it. |
+
+## 2026-12-11: Blocked screen
+
+| Decision | Reason |
+|---|---|
+| The blocked screen is a separate Android screen (activity) opened on top of the blocked app | Simpler than drawing a floating window over other apps, and needs no extra permission. |
+| Back goes to the home screen | Going back would only return to the blocked app. |
+| Until the on/off button exists, NFC blocking is always on | So the blocked screen can be tested. Unticking an app unblocks it. |
+
+## 2026-12-11: Blocked screen layout and messages
+
+| Decision | Reason |
+|---|---|
+| The blocked screen is one full-screen picture, with the text in a card on top | The picture can be drawn as a whole scene. The card keeps the text readable on any picture. |
+| Day and night have separate lists of messages | Night messages can talk about bedtime. |

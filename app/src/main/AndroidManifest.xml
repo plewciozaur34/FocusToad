@@ -2,8 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Without it, Android hides messages shown while FocusToad is closed. The 5-minute
-         warnings will need it too. For now it is turned on by hand in the phone's settings. -->
+    <!-- For the 5-minute warnings. Nothing uses it yet. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Android hides other apps unless we say which ones we need to see: those with an app
@@ -40,6 +39,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Shown on top of a blocked app. It gets its own task, so opening it doesn't bring
+             the rest of FocusToad along, and it stays out of the list of recent apps. -->
+        <activity
+            android:name=".blocking.BlockedActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.FocusToad" />
 
         <!-- The permission means only Android itself can connect to the service. -->
         <service

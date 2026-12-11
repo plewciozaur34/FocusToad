@@ -45,8 +45,8 @@ Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
 
 Opening a blocked app shows a full screen with:
 
-- a PNG picture built into the app, with a day version and a night version (the same pictures for every type of block),
-- a message picked at random from a short list, for example "Ribbit. Back to work.",
+- a full-screen PNG picture built into the app, with a day version and a night version (the same pictures for every type of block), with the text written on top,
+- a message picked at random from a short list, with one list for day and one for night, for example "Ribbit. Back to work.",
 - why the app is blocked (NFC, schedule or daily limit),
 - when it unblocks,
 - a button to go to the home screen.

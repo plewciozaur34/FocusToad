@@ -3,19 +3,52 @@ package com.plewciozaur34.focustoad.blocking
 import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
-import android.widget.Toast
-import com.plewciozaur34.focustoad.R
+import com.plewciozaur34.focustoad.apps.NfcAppsStore
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 private const val TAG = "AppDetector"
 
 /**
- * Notices which app is on the screen. Android starts it once it is turned on in the phone's
- * accessibility settings, and keeps it running while FocusToad is closed.
+ * Notices which app is on the screen, and covers it with the blocked screen if it is blocked.
+ * Android starts it once it is turned on in the phone's accessibility settings, and keeps it
+ * running while FocusToad is closed.
  */
 class AppDetectorService : AccessibilityService() {
-    private var openPackage: String? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var nfcApps: Set<String> = emptySet()
+    private var lastShownPackage: String? = null
+    private var lastShownAtMs = 0L
+
+    /** Called once Android has started the service. */
+    override fun onServiceConnected() {
+        val store = NfcAppsStore(this)
+        // Read once right away, so an app that is already open when the service starts
+        // (for example after a restart) is not let through while the list loads.
+        nfcApps = try {
+            runBlocking { store.apps.first() }
+        } catch (e: IOException) {
+            Log.w(TAG, "Could not read the chosen apps", e)
+            emptySet()
+        }
+        // Keeps the list up to date while apps are ticked and unticked.
+        scope.launch {
+            try {
+                store.apps.collect { nfcApps = it }
+            } catch (e: IOException) {
+                Log.w(TAG, "Stopped reading the chosen apps", e)
+            }
+        }
+    }
 
     /** Called every time a new window appears: an app, but also a dialog or the keyboard. */
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -23,14 +56,14 @@ class AppDetectorService : AccessibilityService() {
         val className = event.className?.toString() ?: return
         // The keyboard or the notification shade appearing doesn't mean you left the app.
         if (!isAppScreen(packageName, className)) return
-        // Moving around inside one app opens new windows too. Only a different app counts.
-        if (packageName == openPackage) return
-        openPackage = packageName
 
-        Log.d(TAG, "Opened: $packageName")
-        // Temporary, so detection can be checked on the phone. The blocked screen replaces it.
-        Toast.makeText(this, getString(R.string.temp_app_opened, packageName), Toast.LENGTH_SHORT)
-            .show()
+        // Temporarily always on, until the NFC tab gets its on/off button.
+        val reason = blockReason(packageName, nfcOn = true, nfcApps) ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (!shouldShowBlockedScreen(packageName, lastShownPackage, lastShownAtMs, now)) return
+        lastShownPackage = packageName
+        lastShownAtMs = now
+        startActivity(BlockedActivity.intent(this, reason))
     }
 
     /** Whether the window is a full screen of an app (an "activity"), not something on top of it. */
@@ -47,4 +80,9 @@ class AppDetectorService : AccessibilityService() {
 
     /** Required by Android. There is nothing to interrupt, since the service never speaks. */
     override fun onInterrupt() = Unit
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 }

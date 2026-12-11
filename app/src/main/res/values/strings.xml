@@ -16,8 +16,24 @@
     <!-- Shown in the phone's accessibility settings. -->
     <string name="accessibility_description">Lets FocusToad see which app you open, so it can block the ones you chose. It does not read what is on the screen.</string>
 
-    <!-- Temporary message for checking that opened apps are detected. -->
-    <string name="temp_app_opened">Opened: %1$s</string>
+    <!-- The blocked screen. One of the messages is picked at random, from the day or night list. -->
+    <string-array name="blocked_messages_day">
+        <item>Ribbit. Back to work.</item>
+        <item>This toad says no.</item>
+        <item>Hop along, nothing to see here.</item>
+        <item>You came here to focus, remember?</item>
+        <item>The swamp is closed.</item>
+    </string-array>
+    <string-array name="blocked_messages_night">
+        <item>The swamp is asleep. So should you.</item>
+        <item>Even toads go to bed. Ribbit.</item>
+        <item>Stars are out, screens are off.</item>
+        <item>Moonlight says: put the phone down.</item>
+        <item>Shh. The pond is resting.</item>
+    </string-array>
+    <string name="blocked_by_nfc">Blocked by your NFC tag.</string>
+    <string name="blocked_until_nfc">It stays blocked until you tap the tag again.</string>
+    <string name="go_home">Go to home screen</string>
 
     <!-- Temporary button for checking both sets of colors. -->
     <string name="temp_show_night">Show night</string>

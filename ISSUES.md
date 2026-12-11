@@ -38,6 +38,16 @@ Night colors of the removed themes (main, second, highlight, background):
 
 Mixing themes is also an option, for example Moss with the pink highlight from Lily pond.
 
+### #3: Ask for notification permission
+- **Type:** task
+- **Found:** 2026-12-11
+- **Details:** `POST_NOTIFICATIONS` is declared in `AndroidManifest.xml`, but the app never asks for it at run time, so Android keeps notifications off. It must be requested before the 5-minute warnings (milestones 5 and 6) can show.
+
+### #4: Revisit the blocked screen messages
+- **Type:** task
+- **Found:** 2026-12-11
+- **Details:** The day and night messages on the blocked screen are placeholders. Look at both lists again and add your own. They are the two `blocked_messages_day` and `blocked_messages_night` lists in `strings.xml`.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git
