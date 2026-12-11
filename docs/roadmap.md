@@ -19,7 +19,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] On/off button on the NFC tab (turning off is temporary, for testing)
 
 ## 3. NFC
-- [ ] Register a tag
+- [x] Register a tag
 - [ ] Tap to turn blocking on and off, also when the app is closed
 - [ ] Remove the in-app "off" button
 

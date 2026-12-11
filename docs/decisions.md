@@ -86,6 +86,16 @@ Why things are the way they are. Add new entries at the bottom.
 | Back goes to the home screen | Going back would only return to the blocked app. |
 | Until the on/off button exists, NFC blocking is always on | So the blocked screen can be tested. Unticking an app unblocks it. |
 
+## 2026-12-11: Recognizing the NFC tag
+
+| Decision | Reason |
+|---|---|
+| A random code is written onto the tag, and the tag's serial number is saved too; both must match | My choice. The code makes the tag specific to FocusToad. Also checking the serial number means the code copied onto another tag does not work. |
+| The code is written to the tag first, then saved on the phone | If writing fails on a different tag, the previous tag keeps working. Registering the same tag again and failing halfway can leave it unusable (issue #6). |
+| A registered tag can only be replaced while NFC blocking is off | Otherwise registering another tag would be a way out of a block. The first tag can be registered at any time. |
+| Tags are read in reader mode, while FocusToad is in front | Needs no extra setup and stops other apps opening when the tag is tapped. Tapping with the app closed comes with the tap-to-toggle step. |
+| The code is written as an NFC "external type" record, `com.plewciozaur34.focustoad:tag` | Made for app-specific data, so the later tap-when-closed step can ask Android to open FocusToad for exactly this record. |
+
 ## 2026-12-11: Blocked screen layout and messages
 
 | Decision | Reason |

@@ -6,14 +6,18 @@ import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.plewciozaur34.focustoad.nfc.RegisteredTag
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 private const val FILE_NAME = "nfc"
 private val KEY_APPS = stringSetPreferencesKey("blocked_apps")
 private val KEY_ON = booleanPreferencesKey("nfc_on")
+private val KEY_TAG_SECRET = stringPreferencesKey("tag_secret")
+private val KEY_TAG_UID = stringPreferencesKey("tag_uid")
 
 private val Context.nfcDataStore by preferencesDataStore(
     name = FILE_NAME,
@@ -23,7 +27,7 @@ private val Context.nfcDataStore by preferencesDataStore(
     produceMigrations = { context -> listOf(SharedPreferencesMigration(context, FILE_NAME)) }
 )
 
-/** Saves which apps the NFC tag blocks, as a set of package names, and whether blocking is on. */
+/** Saves which apps the NFC tag blocks, as a set of package names, whether blocking is on, and the registered tag. */
 class NfcAppsStore(private val context: Context) {
     /** Whether NFC blocking is on. Off until it is first switched on. */
     val isOn: Flow<Boolean> =
@@ -31,6 +35,20 @@ class NfcAppsStore(private val context: Context) {
 
     suspend fun setOn(on: Boolean) {
         context.nfcDataStore.edit { preferences -> preferences[KEY_ON] = on }
+    }
+
+    /** The registered NFC tag, or null if none has been registered. */
+    val tag: Flow<RegisteredTag?> = context.nfcDataStore.data.map { preferences ->
+        val secret = preferences[KEY_TAG_SECRET]
+        val uid = preferences[KEY_TAG_UID]
+        if (secret != null && uid != null) RegisteredTag(secret, uid) else null
+    }
+
+    suspend fun setTag(tag: RegisteredTag) {
+        context.nfcDataStore.edit { preferences ->
+            preferences[KEY_TAG_SECRET] = tag.secret
+            preferences[KEY_TAG_UID] = tag.uid
+        }
     }
 
     /** The saved choice. Sends the new set every time it changes. */

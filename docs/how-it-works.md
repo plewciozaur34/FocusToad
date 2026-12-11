@@ -15,6 +15,8 @@ The app has three tabs in a bar at the bottom, plus a settings screen behind a g
 - **Turn on:** tap the NFC tag, or press the button in the app.
 - **Turn off:** tap the NFC tag.
 - **Choose apps:** a button that opens the app list.
+- **Register tag:** a button that asks you to hold a tag to the back of the phone. FocusToad writes a random secret code onto the tag (replacing whatever it held) and saves the code and the tag's serial number on the phone. Only a tag with both the saved code and the saved serial number counts as your tag, so a copy of the code on another tag does not work.
+- **Replacing the tag:** the first tag can be registered at any time. Registering a different tag is only possible while NFC blocking is off, so a block cannot be escaped with another tag.
 
 ### App list
 

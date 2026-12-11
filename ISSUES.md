@@ -48,6 +48,21 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-11
 - **Details:** The day and night messages on the blocked screen are placeholders. Look at both lists again and add your own. They are the two `blocked_messages_day` and `blocked_messages_night` lists in `strings.xml`.
 
+### #5: The result of registering a tag can be lost
+- **Type:** bug
+- **Found:** 2026-12-11
+- **Details:** If the app is rotated or leaves the screen while a tag is being written, the tag may still be written and saved, but the "Tag registered." or error message is never shown. The NFC tab does show that a tag is registered. A small ViewModel would fix it.
+
+### #6: Registering the same tag again can break it
+- **Type:** bug
+- **Found:** 2026-12-11
+- **Details:** If writing fails halfway while registering the tag that is already registered, the tag can be left blank or half-written, and the saved code no longer matches. Fix: when it happens, tell the user to register the tag again. Only possible while NFC blocking is off.
+
+### #7: The tag's serial number may not stay the same
+- **Type:** question
+- **Found:** 2026-12-11
+- **Details:** Registering saves the tag's serial number, and tapping must match it. Some tags and phone modes report a random number on each tap, and those would never match. NTAG215 is fine. Test the tap-to-toggle step with any other tag you want to use.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git

@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.apps.loadInstalledApps
+import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.ui.components.ToadTab
 import com.plewciozaur34.focustoad.ui.components.ToadTabBar
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
@@ -36,6 +37,9 @@ fun MainScreen(
     onNfcAppChange: (packageName: String, blocked: Boolean) -> Unit,
     nfcOn: Boolean,
     onNfcOnChange: (Boolean) -> Unit,
+    tag: TagUiState,
+    onRegisterTag: () -> Unit,
+    onCancelRegisterTag: () -> Unit,
     isNight: Boolean,
     onToggleNight: () -> Unit
 ) {
@@ -79,6 +83,9 @@ fun MainScreen(
                 chosen = nfcApps,
                 nfcOn = nfcOn,
                 onNfcOnChange = onNfcOnChange,
+                tag = tag,
+                onRegisterTag = onRegisterTag,
+                onCancelRegisterTag = onCancelRegisterTag,
                 isNight = isNight,
                 onToggleNight = onToggleNight,
                 onChooseApps = { choosingApps = true },
@@ -96,7 +103,8 @@ private fun MainScreenDayPreview() {
     FocusToadTheme(isNight = false) {
         MainScreen(
             nfcApps = emptySet(), onNfcAppChange = { _, _ -> },
-            nfcOn = false, onNfcOnChange = {}, isNight = false, onToggleNight = {}
+            nfcOn = false, onNfcOnChange = {}, tag = TagUiState(),
+            onRegisterTag = {}, onCancelRegisterTag = {}, isNight = false, onToggleNight = {}
         )
     }
 }
@@ -107,7 +115,8 @@ private fun MainScreenNightPreview() {
     FocusToadTheme(isNight = true) {
         MainScreen(
             nfcApps = emptySet(), onNfcAppChange = { _, _ -> },
-            nfcOn = true, onNfcOnChange = {}, isNight = true, onToggleNight = {}
+            nfcOn = true, onNfcOnChange = {}, tag = TagUiState(registered = true),
+            onRegisterTag = {}, onCancelRegisterTag = {}, isNight = true, onToggleNight = {}
         )
     }
 }

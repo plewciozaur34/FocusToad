@@ -1,5 +1,6 @@
 package com.plewciozaur34.focustoad.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.CircularProgressIndicator
@@ -12,9 +13,63 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
+import com.plewciozaur34.focustoad.nfc.NfcAvailability
+import com.plewciozaur34.focustoad.nfc.RegisterResult
+import com.plewciozaur34.focustoad.nfc.TagUiState
+import com.plewciozaur34.focustoad.nfc.canRegisterTag
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
+
+/** Whether a tag is registered, and the button to register one. */
+@Composable
+private fun TagCard(
+    nfcOn: Boolean,
+    tag: TagUiState,
+    onRegister: () -> Unit,
+    onCancel: () -> Unit
+) {
+    ToadCard {
+        Text(
+            text = stringResource(R.string.tag_title),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text(
+            stringResource(if (tag.registered) R.string.tag_registered else R.string.tag_none)
+        )
+        when {
+            tag.availability == NfcAvailability.Missing ->
+                Text(stringResource(R.string.tag_nfc_missing))
+            tag.availability == NfcAvailability.Off ->
+                Text(stringResource(R.string.tag_nfc_off))
+            tag.scanning -> {
+                Text(stringResource(R.string.tag_hold))
+                CircularProgressIndicator()
+                ToadSecondaryButton(stringResource(R.string.tag_cancel), onClick = onCancel)
+            }
+            else -> {
+                val canRegister = canRegisterTag(hasTag = tag.registered, nfcOn = nfcOn)
+                tag.result?.let { Text(stringResource(it.message())) }
+                ToadButton(
+                    stringResource(if (tag.registered) R.string.tag_replace else R.string.tag_register),
+                    onClick = onRegister,
+                    enabled = canRegister
+                )
+                if (!canRegister) Text(stringResource(R.string.tag_replace_locked))
+            }
+        }
+    }
+}
+
+@StringRes
+private fun RegisterResult.message(): Int = when (this) {
+    RegisterResult.Success -> R.string.tag_result_success
+    RegisterResult.BlockedWhileOn -> R.string.tag_replace_locked
+    RegisterResult.NotWritable -> R.string.tag_result_not_writable
+    RegisterResult.TooSmall -> R.string.tag_result_too_small
+    RegisterResult.Unsupported -> R.string.tag_result_unsupported
+    RegisterResult.Failed -> R.string.tag_result_failed
+}
 
 /** [apps] is every app on the phone, or null while the list is still loading. */
 @Composable
@@ -23,6 +78,9 @@ fun NfcScreen(
     chosen: Set<String>,
     nfcOn: Boolean,
     onNfcOnChange: (Boolean) -> Unit,
+    tag: TagUiState,
+    onRegisterTag: () -> Unit,
+    onCancelRegisterTag: () -> Unit,
     isNight: Boolean,
     onToggleNight: () -> Unit,
     onChooseApps: () -> Unit,
@@ -40,6 +98,7 @@ fun NfcScreen(
                 onClick = { onNfcOnChange(!nfcOn) }
             )
         }
+        TagCard(nfcOn, tag, onRegisterTag, onCancelRegisterTag)
         ToadCard {
             Text(
                 text = stringResource(R.string.nfc_apps_title),

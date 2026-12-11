@@ -12,3 +12,4 @@ What changed in each version of FocusToad.
 - Added an accessibility service that notices which app you open. Turn it on in the phone's accessibility settings.
 - Opening a ticked app now shows a blocked screen: a full-screen placeholder picture with a random message, the reason and a button to go home. Day and night each have their own messages. The screen has a temporary button to switch between day and night.
 - Added a "Turn on" / "Turn off" button on the NFC tab. Ticked apps are only blocked while NFC blocking is on. It starts off, and the choice is saved. The button is temporary: once NFC tags work, the tag will turn blocking off.
+- Added a "Register tag" button on the NFC tab. Hold an NFC tag to the phone and FocusToad writes a secret code onto it (replacing what it held) and remembers it. A registered tag can only be replaced while NFC blocking is off. Tapping the tag does not do anything yet.

@@ -1,5 +1,6 @@
 package com.plewciozaur34.focustoad
 
+import android.nfc.NfcAdapter
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,19 +12,43 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.plewciozaur34.focustoad.apps.NfcAppsStore
+import com.plewciozaur34.focustoad.nfc.NfcAvailability
+import com.plewciozaur34.focustoad.nfc.RegisterResult
+import com.plewciozaur34.focustoad.nfc.TagUiState
+import com.plewciozaur34.focustoad.nfc.registerTag
 import com.plewciozaur34.focustoad.ui.MainScreen
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : ComponentActivity() {
+    private lateinit var nfcAppsStore: NfcAppsStore
+
+    // null on a phone without NFC.
+    private var nfcAdapter: NfcAdapter? = null
+
+    // Not saved on rotation: scanning stops whenever the app leaves the screen.
+    private var availability by mutableStateOf(NfcAvailability.Missing)
+    private var scanning by mutableStateOf(false)
+    private var registerResult by mutableStateOf<RegisterResult?>(null)
+
+    // Numbers each scan, so a late result from a cancelled scan can be told apart and ignored.
+    private var scanId = 0
+
+    // True once a tag has been taken in the current scan.
+    private val writing = AtomicBoolean(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val nfcAppsStore = NfcAppsStore(this)
+        nfcAppsStore = NfcAppsStore(this)
+        nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         setContent {
             // null until the saved choice has been read.
             val nfcApps by nfcAppsStore.apps.collectAsState(initial = null)
             val nfcOn by nfcAppsStore.isOn.collectAsState(initial = false)
+            val tag by nfcAppsStore.tag.collectAsState(initial = null)
             // Temporary switch, until day and night follow the times in settings.
             var isNight by rememberSaveable { mutableStateOf(false) }
             FocusToadTheme(isNight = isNight) {
@@ -36,11 +61,75 @@ class MainActivity : ComponentActivity() {
                         },
                         nfcOn = nfcOn,
                         onNfcOnChange = { on -> lifecycleScope.launch { nfcAppsStore.setOn(on) } },
+                        tag = TagUiState(
+                            registered = tag != null,
+                            availability = availability,
+                            scanning = scanning,
+                            result = registerResult
+                        ),
+                        onRegisterTag = ::startScanning,
+                        onCancelRegisterTag = ::stopScanning,
                         isNight = isNight,
                         onToggleNight = { isNight = !isNight }
                     )
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Checked again here, because NFC may have been switched on in the phone's settings.
+        availability = when {
+            nfcAdapter == null -> NfcAvailability.Missing
+            nfcAdapter?.isEnabled == false -> NfcAvailability.Off
+            else -> NfcAvailability.Available
+        }
+    }
+
+    override fun onPause() {
+        stopScanning()
+        // An old result would be out of date when the app comes back.
+        registerResult = null
+        super.onPause()
+    }
+
+    /** Waits for a tag to be held to the phone. Reader mode only works while the app is in front. */
+    private fun startScanning() {
+        val adapter = nfcAdapter ?: return
+        if (!adapter.isEnabled) return
+        registerResult = null
+        scanning = true
+        val thisScan = ++scanId
+        writing.set(false)
+        adapter.enableReaderMode(
+            this,
+            { tag ->
+                // Only one tag per scan, even if the tag is held on or another one is tapped
+                // before the result is shown.
+                if (writing.compareAndSet(false, true)) {
+                    // Called on a background thread of its own, so waiting here is fine.
+                    val result = runBlocking { registerTag(tag, nfcAppsStore) }
+                    runOnUiThread {
+                        // Ignored if the scan was cancelled or replaced in the meantime.
+                        if (scanning && thisScan == scanId) {
+                            registerResult = result
+                            stopScanning()
+                        }
+                    }
+                }
+            },
+            // Android must check for NDEF, or the tag does not list it and cannot be written to.
+            NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
+                NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V,
+            null
+        )
+    }
+
+    private fun stopScanning() {
+        if (!scanning) return
+        scanning = false
+        scanId++
+        nfcAdapter?.disableReaderMode(this)
     }
 }
