@@ -26,6 +26,7 @@ private const val TAG = "AppDetector"
 class AppDetectorService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var nfcApps: Set<String> = emptySet()
+    private var nfcOn = false
     private var lastShownPackage: String? = null
     private var lastShownAtMs = 0L
 
@@ -34,18 +35,27 @@ class AppDetectorService : AccessibilityService() {
         val store = NfcAppsStore(this)
         // Read once right away, so an app that is already open when the service starts
         // (for example after a restart) is not let through while the list loads.
-        nfcApps = try {
-            runBlocking { store.apps.first() }
+        try {
+            runBlocking {
+                nfcApps = store.apps.first()
+                nfcOn = store.isOn.first()
+            }
         } catch (e: IOException) {
-            Log.w(TAG, "Could not read the chosen apps", e)
-            emptySet()
+            Log.w(TAG, "Could not read the NFC settings", e)
         }
-        // Keeps the list up to date while apps are ticked and unticked.
+        // Keeps both up to date while apps are ticked and unticked, and blocking is switched.
         scope.launch {
             try {
                 store.apps.collect { nfcApps = it }
             } catch (e: IOException) {
                 Log.w(TAG, "Stopped reading the chosen apps", e)
+            }
+        }
+        scope.launch {
+            try {
+                store.isOn.collect { nfcOn = it }
+            } catch (e: IOException) {
+                Log.w(TAG, "Stopped reading the on/off state", e)
             }
         }
     }
@@ -57,8 +67,7 @@ class AppDetectorService : AccessibilityService() {
         // The keyboard or the notification shade appearing doesn't mean you left the app.
         if (!isAppScreen(packageName, className)) return
 
-        // Temporarily always on, until the NFC tab gets its on/off button.
-        val reason = blockReason(packageName, nfcOn = true, nfcApps) ?: return
+        val reason = blockReason(packageName, nfcOn, nfcApps) ?: return
         val now = SystemClock.elapsedRealtime()
         if (!shouldShowBlockedScreen(packageName, lastShownPackage, lastShownAtMs, now)) return
         lastShownPackage = packageName

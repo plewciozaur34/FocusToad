@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // null until the saved choice has been read.
             val nfcApps by nfcAppsStore.apps.collectAsState(initial = null)
+            val nfcOn by nfcAppsStore.isOn.collectAsState(initial = false)
             // Temporary switch, until day and night follow the times in settings.
             var isNight by rememberSaveable { mutableStateOf(false) }
             FocusToadTheme(isNight = isNight) {
@@ -33,6 +34,8 @@ class MainActivity : ComponentActivity() {
                         onNfcAppChange = { packageName, blocked ->
                             lifecycleScope.launch { nfcAppsStore.setBlocked(packageName, blocked) }
                         },
+                        nfcOn = nfcOn,
+                        onNfcOnChange = { on -> lifecycleScope.launch { nfcAppsStore.setOn(on) } },
                         isNight = isNight,
                         onToggleNight = { isNight = !isNight }
                     )

@@ -21,12 +21,25 @@ import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 fun NfcScreen(
     apps: List<InstalledApp>?,
     chosen: Set<String>,
+    nfcOn: Boolean,
+    onNfcOnChange: (Boolean) -> Unit,
     isNight: Boolean,
     onToggleNight: () -> Unit,
     onChooseApps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     TabScreen(R.string.tab_nfc, modifier) {
+        ToadCard {
+            Text(
+                text = stringResource(if (nfcOn) R.string.nfc_status_on else R.string.nfc_status_off),
+                style = MaterialTheme.typography.titleMedium
+            )
+            // Temporary: later the tag turns blocking off, and this button only turns it on.
+            ToadButton(
+                stringResource(if (nfcOn) R.string.nfc_turn_off else R.string.nfc_turn_on),
+                onClick = { onNfcOnChange(!nfcOn) }
+            )
+        }
         ToadCard {
             Text(
                 text = stringResource(R.string.nfc_apps_title),

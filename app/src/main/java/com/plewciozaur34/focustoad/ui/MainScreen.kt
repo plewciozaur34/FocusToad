@@ -34,6 +34,8 @@ private enum class MainTab(@param:StringRes val label: Int, @param:DrawableRes v
 fun MainScreen(
     nfcApps: Set<String>,
     onNfcAppChange: (packageName: String, blocked: Boolean) -> Unit,
+    nfcOn: Boolean,
+    onNfcOnChange: (Boolean) -> Unit,
     isNight: Boolean,
     onToggleNight: () -> Unit
 ) {
@@ -75,6 +77,8 @@ fun MainScreen(
             MainTab.Nfc -> NfcScreen(
                 apps = installedApps,
                 chosen = nfcApps,
+                nfcOn = nfcOn,
+                onNfcOnChange = onNfcOnChange,
                 isNight = isNight,
                 onToggleNight = onToggleNight,
                 onChooseApps = { choosingApps = true },
@@ -90,7 +94,10 @@ fun MainScreen(
 @Composable
 private fun MainScreenDayPreview() {
     FocusToadTheme(isNight = false) {
-        MainScreen(nfcApps = emptySet(), onNfcAppChange = { _, _ -> }, isNight = false, onToggleNight = {})
+        MainScreen(
+            nfcApps = emptySet(), onNfcAppChange = { _, _ -> },
+            nfcOn = false, onNfcOnChange = {}, isNight = false, onToggleNight = {}
+        )
     }
 }
 
@@ -98,6 +105,9 @@ private fun MainScreenDayPreview() {
 @Composable
 private fun MainScreenNightPreview() {
     FocusToadTheme(isNight = true) {
-        MainScreen(nfcApps = emptySet(), onNfcAppChange = { _, _ -> }, isNight = true, onToggleNight = {})
+        MainScreen(
+            nfcApps = emptySet(), onNfcAppChange = { _, _ -> },
+            nfcOn = true, onNfcOnChange = {}, isNight = true, onToggleNight = {}
+        )
     }
 }

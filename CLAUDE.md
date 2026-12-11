@@ -56,6 +56,8 @@ You write the code; I test it and ask questions about it. For each item:
 4. Stop and wait. Answer my questions about the code, and fix what doesn't work.
 5. When I say it works, run the `reviewer` subagent (`.claude/agents/reviewer.md`, uses Sonnet) on the uncommitted changes.
 6. Fix the issues it finds, then build and run the unit tests again. Tell me what it found and what you fixed. If a fix changes how the app behaves, ask me to test it again. If you think a finding is wrong, tell me why instead of fixing it.
-7. Tick the item and ask me whether to commit. Don't start the next item until I ask.
+7. Tick the item. Don't start the next item until I ask.
 
-Also run the `reviewer` subagent before any other commit that changes code, or whenever I ask for a review.
+I make commits myself. Never commit, and don't ask or offer to commit.
+
+Run the `reviewer` subagent whenever I ask for a review, and before I commit if I tell you I'm about to.
