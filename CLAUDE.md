@@ -44,6 +44,7 @@ NFC and app blocking need to be checked on a real phone.
 ## Working with me
 
 - Ask clarifying questions when the design is unclear, instead of guessing.
+- Never do anything on my physical phone, even when it is connected: no `installDebug`, no `adb` commands (not even reading logs or settings). Tell me what to do instead, for example "switch on notifications".
 
 ### Working through the roadmap
 

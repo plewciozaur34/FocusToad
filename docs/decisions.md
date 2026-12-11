@@ -70,3 +70,10 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | The chosen apps are stored with Jetpack DataStore, replacing SharedPreferences | My choice. DataStore is Android's newer replacement: it reads and writes in the background and reports changes as they happen. |
 | A choice saved earlier is moved over automatically | Nothing has to be ticked again after updating. |
+
+## 2026-12-11: Detecting the open app
+
+| Decision | Reason |
+|---|---|
+| The accessibility service only hears about new windows and cannot read the screen | Knowing which app opened is all that blocking needs. |
+| Only full app screens count, not the keyboard or the notification shade | They appear on top of an app without leaving it. |

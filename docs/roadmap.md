@@ -14,7 +14,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Pick apps for NFC blocking and save the choice
 
 ## 2. Blocking
-- [ ] Accessibility service that detects the open app
+- [x] Accessibility service that detects the open app
 - [ ] Blocked screen with placeholder picture and random message
 - [ ] On/off button on the NFC tab (turning off is temporary, for testing)
 

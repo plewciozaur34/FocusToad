@@ -13,6 +13,12 @@
     <string name="choose_apps">Choose apps</string>
     <string name="back">Back</string>
 
+    <!-- Shown in the phone's accessibility settings. -->
+    <string name="accessibility_description">Lets FocusToad see which app you open, so it can block the ones you chose. It does not read what is on the screen.</string>
+
+    <!-- Temporary message for checking that opened apps are detected. -->
+    <string name="temp_app_opened">Opened: %1$s</string>
+
     <!-- Temporary button for checking both sets of colors. -->
     <string name="temp_show_night">Show night</string>
     <string name="temp_show_day">Show day</string>
