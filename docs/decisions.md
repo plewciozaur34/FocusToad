@@ -63,3 +63,10 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | Each tick is saved straight away, with no Save button | One step less, and nothing gets lost by going back. |
 | Stored with Android's SharedPreferences | A short list of package names doesn't need a database or an extra library. |
+
+## 2026-12-11: DataStore instead of SharedPreferences
+
+| Decision | Reason |
+|---|---|
+| The chosen apps are stored with Jetpack DataStore, replacing SharedPreferences | My choice. DataStore is Android's newer replacement: it reads and writes in the background and reports changes as they happen. |
+| A choice saved earlier is moved over automatically | Nothing has to be ticked again after updating. |

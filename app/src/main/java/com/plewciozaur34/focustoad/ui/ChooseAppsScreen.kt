@@ -30,7 +30,7 @@ import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 fun ChooseAppsScreen(
     apps: List<InstalledApp>?,
     chosen: Set<String>,
-    onChosenChange: (Set<String>) -> Unit,
+    onAppChange: (packageName: String, checked: Boolean) -> Unit,
     onBack: () -> Unit
 ) {
     // Makes the phone's back gesture return to the tabs instead of closing FocusToad.
@@ -66,12 +66,7 @@ fun ChooseAppsScreen(
                     items(apps, key = { it.packageName }) { app ->
                         ToadCheckCard(
                             checked = app.packageName in chosen,
-                            onCheckedChange = { checked ->
-                                onChosenChange(
-                                    if (checked) chosen + app.packageName
-                                    else chosen - app.packageName
-                                )
-                            }
+                            onCheckedChange = { checked -> onAppChange(app.packageName, checked) }
                         ) {
                             AppLabel(app)
                         }
