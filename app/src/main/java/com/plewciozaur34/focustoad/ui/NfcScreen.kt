@@ -92,11 +92,15 @@ fun NfcScreen(
                 text = stringResource(if (nfcOn) R.string.nfc_status_on else R.string.nfc_status_off),
                 style = MaterialTheme.typography.titleMedium
             )
-            // Temporary: later the tag turns blocking off, and this button only turns it on.
-            ToadButton(
-                stringResource(if (nfcOn) R.string.nfc_turn_off else R.string.nfc_turn_on),
-                onClick = { onNfcOnChange(!nfcOn) }
-            )
+            // Only the tag turns blocking off.
+            if (nfcOn) {
+                Text(stringResource(R.string.nfc_off_with_tag))
+            } else {
+                ToadButton(
+                    stringResource(R.string.nfc_turn_on),
+                    onClick = { onNfcOnChange(true) }
+                )
+            }
         }
         TagCard(nfcOn, tag, onRegisterTag, onCancelRegisterTag)
         ToadCard {

@@ -21,7 +21,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 ## 3. NFC
 - [x] Register a tag
 - [x] Tap to turn blocking on and off, also when the app is closed
-- [ ] Remove the in-app "off" button
+- [x] Remove the in-app "off" button
 
 ## 4. Reliability
 - [ ] Walkthrough for granting permissions

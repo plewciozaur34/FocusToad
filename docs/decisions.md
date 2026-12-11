@@ -109,6 +109,7 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | A tap is handled by a small see-through screen (`TagTapActivity`) that Android opens for the tag's FocusToad record | Works when the app is closed, and needs no background service. It switches blocking, shows a short message and closes. |
 | Tapping the registered tag switches blocking both ways, on and off | The in-app "Turn off" button goes away in the next step, so the tag must be able to do both. |
+| The in-app button only turns blocking on; when it is on, the tab shows "Tap your tag to turn it off." | Only the tag can turn blocking off, so it cannot be undone from the app. The button stays for turning on, as in the design. |
 | A tag that is not the registered one only shows "This is not your FocusToad tag." | So you can tell the tap was read but did not count. |
 | The tap does nothing if the phone is locked | Android only opens apps for tags when the phone is unlocked, so this is a limit of the phone and not a choice. |
 | After registering, FocusToad keeps reading tags until the tag is moved away (at most 15 seconds; 3 seconds if the tag lists no technology to ask, and blank tags are handled too) | Otherwise the tag still held to the phone counted as a tap and switched blocking on straight after registering. |

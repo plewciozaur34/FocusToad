@@ -14,3 +14,4 @@ What changed in each version of FocusToad.
 - Added a "Turn on" / "Turn off" button on the NFC tab. Ticked apps are only blocked while NFC blocking is on. It starts off, and the choice is saved. The button is temporary: once NFC tags work, the tag will turn blocking off.
 - Added a "Register tag" button on the NFC tab. Hold an NFC tag to the phone and FocusToad writes a secret code onto it (replacing what it held) and remembers it. A registered tag can only be replaced while NFC blocking is off. Tapping the tag does not do anything yet.
 - Tapping your registered NFC tag now turns NFC blocking on or off, also when FocusToad is closed (the phone must be unlocked). A short message says what happened. A tag with an old or copied FocusToad code shows "not your tag"; other tags are ignored.
+- Removed the in-app "Turn off" button. The "Turn on" button stays; while blocking is on, the NFC tab says to tap your tag to turn it off.

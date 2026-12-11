@@ -8,7 +8,7 @@
     <string name="nfc_status_on">NFC blocking is on</string>
     <string name="nfc_status_off">NFC blocking is off</string>
     <string name="nfc_turn_on">Turn on</string>
-    <string name="nfc_turn_off">Turn off</string>
+    <string name="nfc_off_with_tag">Tap your tag to turn it off.</string>
     <string name="tag_title">Your NFC tag</string>
     <string name="tag_none">No tag registered yet.</string>
     <string name="tag_registered">A tag is registered.</string>
