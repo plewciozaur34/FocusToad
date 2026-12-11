@@ -2,4 +2,11 @@
 <resources>
 
     <style name="Theme.FocusToad" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- For screens that only do something and close, so nothing is drawn. -->
+    <style name="Theme.FocusToad.Transparent">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

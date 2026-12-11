@@ -56,6 +56,27 @@
             android:taskAffinity=""
             android:theme="@style/Theme.FocusToad" />
 
+        <!-- Opened when a tag with a FocusToad code is tapped. It has no screen, so it is see-through,
+             and like the blocked screen it gets its own task. -->
+        <activity
+            android:name=".nfc.TagTapActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.FocusToad.Transparent">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data
+                    android:host="ext"
+                    android:pathPrefix="/com.plewciozaur34.focustoad:tag"
+                    android:scheme="vnd.android.nfc" />
+            </intent-filter>
+        </activity>
+
         <!-- The permission means only Android itself can connect to the service. -->
         <service
             android:name=".blocking.AppDetectorService"

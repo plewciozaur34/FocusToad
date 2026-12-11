@@ -102,3 +102,13 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | The blocked screen is one full-screen picture, with the text in a card on top | The picture can be drawn as a whole scene. The card keeps the text readable on any picture. |
 | Day and night have separate lists of messages | Night messages can talk about bedtime. |
+
+## 2026-12-11: Tapping the tag
+
+| Decision | Reason |
+|---|---|
+| A tap is handled by a small see-through screen (`TagTapActivity`) that Android opens for the tag's FocusToad record | Works when the app is closed, and needs no background service. It switches blocking, shows a short message and closes. |
+| Tapping the registered tag switches blocking both ways, on and off | The in-app "Turn off" button goes away in the next step, so the tag must be able to do both. |
+| A tag that is not the registered one only shows "This is not your FocusToad tag." | So you can tell the tap was read but did not count. |
+| The tap does nothing if the phone is locked | Android only opens apps for tags when the phone is unlocked, so this is a limit of the phone and not a choice. |
+| After registering, FocusToad keeps reading tags until the tag is moved away (at most 15 seconds; 3 seconds if the tag lists no technology to ask, and blank tags are handled too) | Otherwise the tag still held to the phone counted as a tap and switched blocking on straight after registering. |

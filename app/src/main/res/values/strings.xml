@@ -24,6 +24,10 @@
     <string name="tag_result_too_small">This tag is too small to hold the code. Try another one.</string>
     <string name="tag_result_unsupported">This kind of tag is not supported. Try another one.</string>
     <string name="tag_result_failed">Could not write to the tag. Keep it against the phone until it is done, then try again.</string>
+    <string name="tap_turned_on">NFC blocking is on</string>
+    <string name="tap_turned_off">NFC blocking is off</string>
+    <string name="tap_not_your_tag">This is not your FocusToad tag.</string>
+    <string name="tap_failed">Could not read the tag. Try again.</string>
     <string name="nfc_apps_title">Blocked by your NFC tag</string>
     <string name="nfc_empty">No apps chosen yet.</string>
     <string name="schedule_empty">Your scheduled blocks will show up here.</string>

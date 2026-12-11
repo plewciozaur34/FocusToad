@@ -56,6 +56,23 @@ class NfcTagTest {
     }
 
     @Test
+    fun tappingYourTagTurnsBlockingOn() {
+        assertEquals(TapOutcome.TurnedOn, tapOutcome(tag, "abc123", "04a1b2c3", nfcOn = false))
+    }
+
+    @Test
+    fun tappingYourTagTurnsBlockingOff() {
+        assertEquals(TapOutcome.TurnedOff, tapOutcome(tag, "abc123", "04a1b2c3", nfcOn = true))
+    }
+
+    @Test
+    fun tappingAnotherTagChangesNothing() {
+        assertEquals(TapOutcome.NotYourTag, tapOutcome(tag, "other", "04a1b2c3", nfcOn = true))
+        assertEquals(TapOutcome.NotYourTag, tapOutcome(tag, "abc123", "04ffffff", nfcOn = false))
+        assertEquals(TapOutcome.NotYourTag, tapOutcome(null, "abc123", "04a1b2c3", nfcOn = false))
+    }
+
+    @Test
     fun newSecretIsThirtyTwoHexCharacters() {
         assertTrue(Regex("[0-9a-f]{32}").matches(newSecret()))
     }

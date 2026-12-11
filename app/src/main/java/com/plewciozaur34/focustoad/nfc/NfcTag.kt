@@ -49,6 +49,17 @@ fun canRegisterTag(hasTag: Boolean, nfcOn: Boolean): Boolean = !hasTag || !nfcOn
 fun isRegisteredTag(registered: RegisteredTag?, secret: String?, uid: String): Boolean =
     registered != null && secret == registered.secret && uid == registered.uid
 
+/** What tapping a tag does. */
+enum class TapOutcome { TurnedOn, TurnedOff, NotYourTag }
+
+/** Tapping the registered tag switches NFC blocking; any other tag does nothing. */
+fun tapOutcome(registered: RegisteredTag?, secret: String?, uid: String, nfcOn: Boolean): TapOutcome =
+    when {
+        !isRegisteredTag(registered, secret, uid) -> TapOutcome.NotYourTag
+        nfcOn -> TapOutcome.TurnedOff
+        else -> TapOutcome.TurnedOn
+    }
+
 /** A new random code, as 32 hex characters. */
 fun newSecret(random: SecureRandom = SecureRandom()): String =
     ByteArray(SECRET_BYTES).also(random::nextBytes).toHex()

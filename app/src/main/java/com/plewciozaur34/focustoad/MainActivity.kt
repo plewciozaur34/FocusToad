@@ -1,7 +1,16 @@
 package com.plewciozaur34.focustoad
 
 import android.nfc.NfcAdapter
+import android.nfc.Tag
+import android.nfc.tech.Ndef
+import android.nfc.tech.NdefFormatable
+import android.nfc.tech.NfcA
+import android.nfc.tech.NfcB
+import android.nfc.tech.NfcF
+import android.nfc.tech.NfcV
+import android.nfc.tech.TagTechnology
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,6 +30,10 @@ import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.atomic.AtomicBoolean
+
+private const val HOLD_LIMIT_MS = 15_000L
+private const val POLL_MS = 200L
+private const val FALLBACK_WAIT_MS = 3_000L
 
 class MainActivity : ComponentActivity() {
     private lateinit var nfcAppsStore: NfcAppsStore
@@ -110,11 +123,23 @@ class MainActivity : ComponentActivity() {
                 if (writing.compareAndSet(false, true)) {
                     // Called on a background thread of its own, so waiting here is fine.
                     val result = runBlocking { registerTag(tag, nfcAppsStore) }
+                    var finished = false
                     runOnUiThread {
                         // Ignored if the scan was cancelled or replaced in the meantime.
                         if (scanning && thisScan == scanId) {
                             registerResult = result
-                            stopScanning()
+                            // Reader mode stays on, so the tag still held to the phone is not
+                            // taken as a tap that switches blocking.
+                            scanning = false
+                            scanId++
+                            finished = true
+                        }
+                    }
+                    waitUntilRemoved(tag)
+                    runOnUiThread {
+                        // Not if another scan has started, which needs reader mode.
+                        if (finished && !scanning && thisScan + 1 == scanId) {
+                            nfcAdapter?.disableReaderMode(this)
                         }
                     }
                 }
@@ -124,6 +149,37 @@ class MainActivity : ComponentActivity() {
                 NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V,
             null
         )
+    }
+
+    /** Blocks until the tag is moved away from the phone, or a while has passed. */
+    private fun waitUntilRemoved(tag: Tag) {
+        // A tag that was blank before registering has no Ndef, so any technology it lists will do.
+        val tech: TagTechnology = listOfNotNull(
+            Ndef.get(tag),
+            NdefFormatable.get(tag),
+            NfcA.get(tag),
+            NfcB.get(tag),
+            NfcF.get(tag),
+            NfcV.get(tag)
+        ).firstOrNull() ?: run {
+            // Nothing to ask, so wait a short while instead.
+            Thread.sleep(FALLBACK_WAIT_MS)
+            return
+        }
+        try {
+            tech.connect()
+            val giveUpAt = SystemClock.elapsedRealtime() + HOLD_LIMIT_MS
+            while (tech.isConnected && SystemClock.elapsedRealtime() < giveUpAt) {
+                Thread.sleep(POLL_MS)
+            }
+        } catch (_: Exception) {
+            // Could not connect, or the tag is already gone.
+        } finally {
+            try {
+                tech.close()
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun stopScanning() {
