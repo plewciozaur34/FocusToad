@@ -58,7 +58,15 @@
     <string name="settings_lost_title">Lost tag</string>
     <string name="settings_lost_text">A reset turns NFC blocking off 24 hours after you ask for it.</string>
     <string name="settings_lost_request">Request reset</string>
-    <string name="settings_not_yet">Not available yet.</string>
+    <string name="settings_lost_cancel">Cancel reset</string>
+    <string name="settings_lost_off">NFC blocking is off, so there is nothing to reset.</string>
+    <string name="lost_confirm_title">Request a reset?</string>
+    <string name="lost_confirm_text">NFC blocking turns off in 24 hours. Tapping your tag cancels the reset.</string>
+    <string name="lost_confirm_yes">Request reset</string>
+    <string name="lost_confirm_no">Not now</string>
+    <string name="lost_clock_manual_when_asked">The phone has restarted, and its date and time were set by hand when you asked for the reset, so the wait counts from the restart.</string>
+    <string name="lost_countdown">Lost-tag reset: blocking turns off in %1$d h %2$d min.</string>
+    <string name="lost_clock_manual">The phone has restarted, and its date and time are set by hand, so the wait counts from the restart. Turn on automatic date and time to fix this.</string>
     <string name="time_ok">OK</string>
     <string name="time_cancel">Cancel</string>
 

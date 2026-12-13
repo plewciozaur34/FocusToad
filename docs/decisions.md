@@ -173,3 +173,18 @@ Why things are the way they are. Add new entries at the bottom.
 | It is timed by the time since the phone started, not by the clock | Otherwise setting the clock back would replay the break as often as you like. |
 | Restarting the phone ends a running break | My choice. That timer starts over on a restart, and going by the clock again would reopen the loophole. |
 | The service checks every second while a break runs | So a blocked app that is open is covered when the break ends, also after the phone has slept. |
+
+## 2026-12-13: Lost-tag reset
+
+| Decision | Reason |
+|---|---|
+| The wait is timed by the phone's running timer; after a restart also by the clock, but only if date and time were automatic when requested and still are | My choice. Setting the date forward does not skip the wait, and time with the phone off still counts. |
+| It is requested in settings, with a confirmation, and only while NFC blocking is on | There is nothing to reset otherwise. |
+| The time left is shown in settings and on the NFC tab | So a waiting reset is not forgotten. |
+| The registered tag is kept | A found tag still works, and a new one can be registered while blocking is off. |
+
+## 2026-12-13: Changing the clock
+
+| Decision | Reason |
+|---|---|
+| Ways to get out of a block by changing the phone's clock or date are no longer guarded against or tracked as problems | My choice. I won't do that. Guards already built stay. |

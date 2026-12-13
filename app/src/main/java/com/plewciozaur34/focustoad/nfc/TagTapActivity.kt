@@ -48,6 +48,8 @@ class TagTapActivity : ComponentActivity() {
     @StringRes
     private suspend fun handleTap(tag: Tag): Int {
         val store = NfcAppsStore(this)
+        // So that a tap after the 24 hours finds blocking already off, and turns it on.
+        store.applyDueReset()
         val outcome = tapOutcome(
             registered = store.tag.first(),
             secret = readSecret(tag),

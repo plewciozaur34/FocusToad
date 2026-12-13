@@ -23,3 +23,4 @@ What changed in each version of FocusToad.
 - New colors, taken from the app icon, for both day and night. The placeholder pictures match them.
 - The blocked screen now shows the toad from the app icon on a plain sage background by day and a dark plum one at night.
 - Added an emergency break: once a day you can pause all blocks for the length set in settings, from the NFC tab. You can end it early. When it ends, an open blocked app is covered again.
+- Added the lost-tag reset in settings: ask for it and NFC blocking turns off 24 hours later. Tapping your tag or pressing cancel stops it.

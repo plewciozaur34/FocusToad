@@ -6,14 +6,16 @@ enum class BlockReason { NFC }
 /**
  * The one place that decides whether an app is blocked. Returns why [packageName] is blocked
  * right now, or null if it can be used. During an emergency break ([onBreak]) nothing is blocked.
+ * A lost-tag reset that is due ([resetDue]) lifts NFC blocking, even before it has been saved.
  */
 fun blockReason(
     packageName: String,
     nfcOn: Boolean,
     nfcApps: Set<String>,
-    onBreak: Boolean
+    onBreak: Boolean,
+    resetDue: Boolean
 ): BlockReason? =
-    if (!onBreak && nfcOn && packageName in nfcApps) BlockReason.NFC else null
+    if (!onBreak && nfcOn && !resetDue && packageName in nfcApps) BlockReason.NFC else null
 
 /**
  * Whether an app may be ticked ([blocked] is true) or unticked on the NFC list. While NFC blocking

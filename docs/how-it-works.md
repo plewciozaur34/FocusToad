@@ -111,8 +111,11 @@ A cozy, pixel-game style is planned for later. To make that a swap and not a rew
 
 ## Lost tag
 
-- Requesting a reset turns NFC blocking off 24 hours later.
-- You can cancel the request. Tapping the tag cancels it automatically.
+- Requesting a reset turns NFC blocking off 24 hours later. It is requested in settings, after a confirmation, and only while NFC blocking is on.
+- While it waits, settings and the NFC tab show the time left.
+- You can cancel the request in settings. Tapping the tag cancels it automatically.
+- The 24 hours are timed by the phone's running timer, so changing the clock does not skip them. After a restart the clock is used too, so that time with the phone off counts, but only if the phone set its date and time automatically when the reset was requested and still does. Without that, the wait counts from the restart.
+- The registered tag stays registered. Once blocking is off, a new one can be registered.
 
 ## Warnings
 

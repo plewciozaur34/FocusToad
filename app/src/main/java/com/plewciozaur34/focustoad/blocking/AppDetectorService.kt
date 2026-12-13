@@ -20,6 +20,7 @@ import kotlinx.coroutines.runBlocking
 
 private const val TAG = "AppDetector"
 private const val BREAK_CHECK_MS = 1000L
+private const val RESET_CHECK_MS = 60_000L
 
 /**
  * Notices which app is on the screen, and covers it with the blocked screen if it is blocked.
@@ -31,6 +32,7 @@ class AppDetectorService : AccessibilityService() {
     private var nfcApps: Set<String> = emptySet()
     private var nfcOn = false
     private var lastBreak: EmergencyBreak? = null
+    private var resetRequest: ResetRequest? = null
     // The app on the screen, so it can be blocked when a break ends while it is open.
     private var foregroundPackage: String? = null
     private var lastShownPackage: String? = null
@@ -47,6 +49,7 @@ class AppDetectorService : AccessibilityService() {
                 nfcApps = store.apps.first()
                 nfcOn = store.isOn.first()
                 lastBreak = breakStore.lastBreak.first()
+                resetRequest = store.resetRequest.first()
             }
         } catch (e: IOException) {
             Log.w(TAG, "Could not read the NFC settings", e)
@@ -64,6 +67,21 @@ class AppDetectorService : AccessibilityService() {
                 store.isOn.collect { nfcOn = it }
             } catch (e: IOException) {
                 Log.w(TAG, "Stopped reading the on/off state", e)
+            }
+        }
+        scope.launch {
+            try {
+                // collectLatest stops the waiting below if the reset is cancelled or done.
+                store.resetRequest.collectLatest { requested ->
+                    resetRequest = requested
+                    if (requested == null) return@collectLatest
+                    while (true) {
+                        if (resetIsDue(requested)) store.applyDueReset()
+                        delay(RESET_CHECK_MS)
+                    }
+                }
+            } catch (e: IOException) {
+                Log.w(TAG, "Stopped watching the lost-tag reset", e)
             }
         }
         scope.launch {
@@ -97,13 +115,17 @@ class AppDetectorService : AccessibilityService() {
     /** Shows the blocked screen if [packageName] is blocked right now. */
     private fun blockIfNeeded(packageName: String) {
         val onBreak = isOnBreak(lastBreak, currentMoment(this))
-        val reason = blockReason(packageName, nfcOn, nfcApps, onBreak) ?: return
+        val resetDue = resetIsDue(resetRequest)
+        val reason = blockReason(packageName, nfcOn, nfcApps, onBreak, resetDue) ?: return
         val now = SystemClock.elapsedRealtime()
         if (!shouldShowBlockedScreen(packageName, lastShownPackage, lastShownAtMs, now)) return
         lastShownPackage = packageName
         lastShownAtMs = now
         startActivity(BlockedActivity.intent(this, reason))
     }
+
+    private fun resetIsDue(requested: ResetRequest?): Boolean =
+        isResetDue(requested, currentMoment(this), isClockAutomatic(this))
 
     /** Whether the window is a full screen of an app (an "activity"), not something on top of it. */
     private fun isAppScreen(packageName: String, className: String): Boolean =

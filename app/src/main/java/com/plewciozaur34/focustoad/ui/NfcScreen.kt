@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.blocking.EmergencyBreak
+import com.plewciozaur34.focustoad.blocking.ResetRequest
 import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
@@ -107,6 +108,7 @@ fun NfcScreen(
     breakMinutes: Int,
     onStartBreak: () -> Unit,
     onEndBreak: () -> Unit,
+    resetRequest: ResetRequest?,
     onChooseApps: () -> Unit,
     missing: List<PermissionStep>,
     onSetUp: (PermissionStep) -> Unit,
@@ -123,6 +125,7 @@ fun NfcScreen(
             // Only the tag turns blocking off.
             if (nfcOn) {
                 Text(stringResource(R.string.nfc_off_with_tag))
+                resetRequest?.let { ResetCountdown(it) }
             } else {
                 ToadButton(
                     stringResource(R.string.nfc_turn_on),

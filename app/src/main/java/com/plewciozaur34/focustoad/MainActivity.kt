@@ -23,10 +23,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.plewciozaur34.focustoad.apps.NfcAppsStore
 import com.plewciozaur34.focustoad.blocking.BreakStore
 import com.plewciozaur34.focustoad.blocking.EmergencyBreak
+import com.plewciozaur34.focustoad.blocking.ResetRequest
 import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
@@ -44,6 +47,7 @@ import com.plewciozaur34.focustoad.ui.MainScreen
 import com.plewciozaur34.focustoad.ui.PermissionWalkthrough
 import com.plewciozaur34.focustoad.ui.rememberIsNight
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -51,6 +55,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 private const val HOLD_LIMIT_MS = 15_000L
 private const val POLL_MS = 200L
+private const val RESET_CHECK_MS = 1000L
 private const val FALLBACK_WAIT_MS = 3_000L
 // A refusal faster than this means Android showed no dialog.
 private const val NO_DIALOG_MS = 500L
@@ -103,11 +108,21 @@ class MainActivity : ComponentActivity() {
         val breakStore = BreakStore(this)
         val savedBreaks = breakStore.lastBreak.map(::SavedBreak)
         refreshPermissions()
+        // Also here, so a due reset shows at once, even with the accessibility service off.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    nfcAppsStore.applyDueReset()
+                    delay(RESET_CHECK_MS)
+                }
+            }
+        }
         setContent {
             // null until the saved choice has been read.
             val nfcApps by nfcAppsStore.apps.collectAsState(initial = null)
             val nfcOn by nfcAppsStore.isOn.collectAsState(initial = false)
             val tag by nfcAppsStore.tag.collectAsState(initial = null)
+            val resetRequest by nfcAppsStore.resetRequest.collectAsState(initial = null as ResetRequest?)
             val savedBreak by savedBreaks.collectAsState(initial = null)
             val walkthroughDone by walkthroughStore.isDone.collectAsState(initial = null)
             val settings by settingsStore.settings.collectAsState(initial = null)
@@ -162,6 +177,9 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         onEndBreak = { lifecycleScope.launch { breakStore.end() } },
+                        resetRequest = resetRequest,
+                        onRequestReset = { lifecycleScope.launch { nfcAppsStore.requestReset() } },
+                        onCancelReset = { lifecycleScope.launch { nfcAppsStore.cancelReset() } },
                         settings = saved,
                         onNightStartChange = { minutes ->
                             lifecycleScope.launch { settingsStore.setNightStart(minutes) }

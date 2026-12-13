@@ -30,7 +30,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Settings screen
 - [x] Day/night switching at times set in settings, with placeholder backgrounds
 - [x] Emergency break, once a day
-- [ ] Lost-tag reset after 24 hours
+- [x] Lost-tag reset after 24 hours
 
 ## 5. Schedules
 - [ ] Create, edit and delete time periods with weekdays and apps

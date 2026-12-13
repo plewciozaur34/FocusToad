@@ -89,3 +89,9 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-13
 - **Details:** The settings screen allows the same start and end time. Decide what it means (no night, or always night) when building the day/night switching.
 - **Fixed:** 2026-12-13. It is always day.
+
+### #11: A hand-set date may skip the lost-tag wait while offline
+- **Type:** question
+- **Found:** 2026-12-13
+- **Details:** Request a reset, then in airplane mode set the date a day ahead, turn automatic date and time back on and restart. With no network, the phone may keep the hand-set date, and FocusToad would trust it and turn blocking off. Not tried on the phone. Closing it would need the time from a network source.
+- **Closed:** 2026-12-13. Won't fix: changing the clock to get out of a block is not a concern.

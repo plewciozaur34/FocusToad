@@ -17,6 +17,7 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.apps.loadInstalledApps
 import com.plewciozaur34.focustoad.blocking.EmergencyBreak
+import com.plewciozaur34.focustoad.blocking.ResetRequest
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.settings.Settings
@@ -45,6 +46,9 @@ fun MainScreen(
     lastBreak: EmergencyBreak? = null,
     onStartBreak: () -> Unit = {},
     onEndBreak: () -> Unit = {},
+    resetRequest: ResetRequest? = null,
+    onRequestReset: () -> Unit = {},
+    onCancelReset: () -> Unit = {},
     settings: Settings = Settings(),
     onNightStartChange: (Int) -> Unit = {},
     onNightEndChange: (Int) -> Unit = {},
@@ -90,6 +94,9 @@ fun MainScreen(
             onNightStartChange = onNightStartChange,
             onNightEndChange = onNightEndChange,
             onBreakMinutesChange = onBreakMinutesChange,
+            resetRequest = resetRequest,
+            onRequestReset = onRequestReset,
+            onCancelReset = onCancelReset,
             onBack = { inSettings = false }
         )
         return
@@ -118,6 +125,7 @@ fun MainScreen(
                 breakMinutes = settings.breakMinutes,
                 onStartBreak = onStartBreak,
                 onEndBreak = onEndBreak,
+                resetRequest = resetRequest,
                 onChooseApps = { choosingApps = true },
                 missing = missing,
                 onSetUp = onSetUp,

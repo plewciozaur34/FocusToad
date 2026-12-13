@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,11 +20,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
+import com.plewciozaur34.focustoad.blocking.ResetRequest
 import com.plewciozaur34.focustoad.blocking.canChangeBreakLength
+import com.plewciozaur34.focustoad.blocking.canRequestReset
 import com.plewciozaur34.focustoad.settings.BREAK_CHOICES
 import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadChoiceChips
+import com.plewciozaur34.focustoad.ui.components.ToadConfirmDialog
 import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.components.ToadTimeDialog
@@ -38,6 +42,9 @@ fun SettingsScreen(
     onNightStartChange: (Int) -> Unit,
     onNightEndChange: (Int) -> Unit,
     onBreakMinutesChange: (Int) -> Unit,
+    resetRequest: ResetRequest?,
+    onRequestReset: () -> Unit,
+    onCancelReset: () -> Unit,
     onBack: () -> Unit
 ) {
     // Makes the phone's back gesture return to the tabs instead of closing FocusToad.
@@ -60,7 +67,7 @@ fun SettingsScreen(
             )
             NightCard(settings, onNightStartChange, onNightEndChange)
             BreakCard(settings.breakMinutes, nfcOn, onBreakMinutesChange)
-            LostTagCard()
+            LostTagCard(nfcOn, resetRequest, onRequestReset, onCancelReset)
         }
     }
 }
@@ -120,21 +127,50 @@ private fun BreakCard(minutes: Int, nfcOn: Boolean, onChange: (Int) -> Unit) {
     }
 }
 
-/** The lost-tag reset is not built yet, so its button is greyed out. */
+/** Asks for, shows and cancels the lost-tag reset. */
 @Composable
-private fun LostTagCard() {
+private fun LostTagCard(
+    nfcOn: Boolean,
+    requested: ResetRequest?,
+    onRequest: () -> Unit,
+    onCancel: () -> Unit
+) {
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    val canRequest = canRequestReset(nfcOn, requested)
+    // Or a dialog hidden by a tag tap would open again by itself the next time blocking is on.
+    LaunchedEffect(canRequest) { if (!canRequest) confirming = false }
+
     ToadCard {
         Text(
             text = stringResource(R.string.settings_lost_title),
             style = MaterialTheme.typography.titleMedium
         )
         Text(stringResource(R.string.settings_lost_text))
-        ToadSecondaryButton(
-            stringResource(R.string.settings_lost_request),
-            onClick = {},
-            enabled = false
+        if (requested != null) {
+            ResetCountdown(requested)
+            ToadSecondaryButton(stringResource(R.string.settings_lost_cancel), onClick = onCancel)
+        } else {
+            ToadSecondaryButton(
+                stringResource(R.string.settings_lost_request),
+                onClick = { confirming = true },
+                enabled = canRequest
+            )
+            if (!nfcOn) Text(stringResource(R.string.settings_lost_off))
+        }
+    }
+
+    if (confirming && canRequest) {
+        ToadConfirmDialog(
+            title = stringResource(R.string.lost_confirm_title),
+            text = stringResource(R.string.lost_confirm_text),
+            confirm = stringResource(R.string.lost_confirm_yes),
+            dismiss = stringResource(R.string.lost_confirm_no),
+            onConfirm = {
+                confirming = false
+                onRequest()
+            },
+            onDismiss = { confirming = false }
         )
-        Text(stringResource(R.string.settings_not_yet))
     }
 }
 
@@ -144,7 +180,8 @@ private fun SettingsScreenPreview() {
     FocusToadTheme {
         SettingsScreen(
             settings = Settings(), nfcOn = false, onNightStartChange = {},
-            onNightEndChange = {}, onBreakMinutesChange = {}, onBack = {}
+            onNightEndChange = {}, onBreakMinutesChange = {}, resetRequest = null,
+            onRequestReset = {}, onCancelReset = {}, onBack = {}
         )
     }
 }

@@ -28,7 +28,11 @@ private val Context.breakDataStore by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
 )
 
-/** Right now, as the emergency break counts it. */
+/** Whether the phone sets its date and time itself, instead of them being set by hand. */
+fun isClockAutomatic(context: Context): Boolean =
+    Settings.Global.getInt(context.contentResolver, Settings.Global.AUTO_TIME, 0) == 1
+
+/** Right now, as the emergency break and the lost-tag reset count it. */
 fun currentMoment(context: Context): Moment = Moment(
     wallMs = System.currentTimeMillis(),
     elapsedMs = SystemClock.elapsedRealtime(),
