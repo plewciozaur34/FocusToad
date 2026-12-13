@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.plewciozaur34.focustoad.blocking.canChangeNfcApp
 import com.plewciozaur34.focustoad.nfc.RegisteredTag
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -55,9 +56,14 @@ class NfcAppsStore(private val context: Context) {
     val apps: Flow<Set<String>> =
         context.nfcDataStore.data.map { preferences -> preferences[KEY_APPS].orEmpty() }
 
-    /** Adds or removes one app, starting from what is saved, so quick taps don't undo each other. */
+    /**
+     * Adds or removes one app, starting from what is saved, so quick taps don't undo each other.
+     * Removing does nothing while blocking is on.
+     */
     suspend fun setBlocked(packageName: String, blocked: Boolean) {
         context.nfcDataStore.edit { preferences ->
+            // Checked here, together with the write, so a tag tapped a moment ago counts too.
+            if (!canChangeNfcApp(blocked, nfcOn = preferences[KEY_ON] ?: false)) return@edit
             val saved = preferences[KEY_APPS].orEmpty()
             preferences[KEY_APPS] = if (blocked) saved + packageName else saved - packageName
         }

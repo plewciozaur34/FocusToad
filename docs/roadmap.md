@@ -25,8 +25,8 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 
 ## 4. Reliability
 - [x] Walkthrough for granting permissions
-- [ ] Blocking survives a phone restart
-- [ ] Only allow stricter edits while a block is active
+- [x] Blocking survives a phone restart
+- [x] Only allow stricter edits while a block is active
 - [ ] Settings screen
 - [ ] Day/night switching at times set in settings, with placeholder backgrounds
 - [ ] Emergency break, once a day

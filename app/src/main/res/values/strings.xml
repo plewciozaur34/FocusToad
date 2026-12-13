@@ -35,6 +35,7 @@
 
     <string name="choose_apps">Choose apps</string>
     <string name="back">Back</string>
+    <string name="choose_apps_locked">NFC blocking is on. You can add apps, but not remove them until you tap your tag.</string>
 
     <!-- The walkthrough for permissions, and the card on the NFC tab. -->
     <string name="walkthrough_progress">Step %1$d of %2$d</string>

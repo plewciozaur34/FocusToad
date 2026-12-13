@@ -10,6 +10,12 @@ enum class BlockReason { NFC }
 fun blockReason(packageName: String, nfcOn: Boolean, nfcApps: Set<String>): BlockReason? =
     if (nfcOn && packageName in nfcApps) BlockReason.NFC else null
 
+/**
+ * Whether an app may be ticked ([blocked] is true) or unticked on the NFC list. While NFC blocking
+ * is on, the list can only be made stricter: apps can be added, but not removed.
+ */
+fun canChangeNfcApp(blocked: Boolean, nfcOn: Boolean): Boolean = blocked || !nfcOn
+
 /** Events closer together than this, for the same app, count as one block. */
 const val REPEAT_WINDOW_MS = 1000L
 

@@ -15,12 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-/** A card with a checkbox at the end. Tapping anywhere on it ticks or unticks it. */
+/**
+ * A card with a checkbox at the end. Tapping anywhere on it ticks or unticks it.
+ * When [enabled] is false, the box is greyed out and tapping does nothing.
+ */
 @Composable
 fun ToadCheckCard(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
 ) {
     Card(
@@ -29,7 +33,12 @@ fun ToadCheckCard(
     ) {
         Row(
             modifier = Modifier
-                .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Checkbox)
+                .toggleable(
+                    value = checked,
+                    onValueChange = onCheckedChange,
+                    enabled = enabled,
+                    role = Role.Checkbox
+                )
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -41,7 +50,7 @@ fun ToadCheckCard(
                 content = content
             )
             // The whole card handles the tap, so the box itself doesn't.
-            Checkbox(checked = checked, onCheckedChange = null)
+            Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
         }
     }
 }

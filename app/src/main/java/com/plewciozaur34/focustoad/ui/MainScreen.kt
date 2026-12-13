@@ -63,6 +63,7 @@ fun MainScreen(
         ChooseAppsScreen(
             apps = installedApps,
             chosen = nfcApps,
+            nfcOn = nfcOn,
             onAppChange = onNfcAppChange,
             onBack = { choosingApps = false }
         )

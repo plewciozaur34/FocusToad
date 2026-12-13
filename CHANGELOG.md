@@ -17,3 +17,4 @@ What changed in each version of FocusToad.
 - Removed the in-app "Turn off" button. The "Turn on" button stays; while blocking is on, the NFC tab says to tap your tag to turn it off.
 - The app icon is now the wizard toad, with a matching one-colour version for themed icons.
 - Added a walkthrough that opens on the first launch and helps you turn on the accessibility service, usage access, notifications and NFC. Anything skipped or turned off later shows in a card on the NFC tab.
+- While NFC blocking is on, you can add apps to block but not remove them.

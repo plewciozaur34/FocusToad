@@ -122,3 +122,17 @@ Why things are the way they are. Add new entries at the bottom.
 | It asks for all four now, including usage access and notifications, which nothing uses yet | My choice. Everything is granted once. |
 | Every step can be skipped | My choice. The app stays usable if something can't be granted, and for testing. |
 | Only steps that are still missing are shown | There is nothing to do on the others. |
+
+## 2026-12-13: After a phone restart
+
+| Decision | Reason |
+|---|---|
+| Nothing of our own runs at startup; FocusToad relies on Android restarting the accessibility service | Android already does this, and the on/off state, chosen apps and tag are saved on the phone. Tested on the phone. |
+
+## 2026-12-13: Only stricter edits during a block
+
+| Decision | Reason |
+|---|---|
+| While NFC blocking is on, the checkboxes of ticked apps are greyed out in the app list, with a line saying why | It is clear before tapping that they cannot be removed. |
+| An app ticked during a block cannot be unticked until the block ends | It is blocked from that moment, so removing it would loosen the block. |
+| The store also refuses to remove an app while blocking is on | It checks together with the write, so a tag tapped while the list is open counts straight away. |

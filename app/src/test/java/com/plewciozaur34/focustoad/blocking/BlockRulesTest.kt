@@ -30,6 +30,22 @@ class BlockRulesTest {
     }
 
     @Test
+    fun appCanBeAddedWhileNfcIsOn() {
+        assertTrue(canChangeNfcApp(blocked = true, nfcOn = true))
+    }
+
+    @Test
+    fun appCannotBeRemovedWhileNfcIsOn() {
+        assertFalse(canChangeNfcApp(blocked = false, nfcOn = true))
+    }
+
+    @Test
+    fun appCanBeAddedAndRemovedWhileNfcIsOff() {
+        assertTrue(canChangeNfcApp(blocked = true, nfcOn = false))
+        assertTrue(canChangeNfcApp(blocked = false, nfcOn = false))
+    }
+
+    @Test
     fun sameAppRightAfterIsNotShownAgain() {
         assertFalse(shouldShowBlockedScreen("a", lastShownPackage = "a", lastShownAtMs = 5000, nowMs = 5400))
     }

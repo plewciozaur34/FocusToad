@@ -23,6 +23,8 @@ The app has three tabs in a bar at the bottom, plus a settings screen behind a g
 
 A full screen listing every app that has an icon in the phone's app drawer, except FocusToad, sorted by name. Tapping an app ticks or unticks it. The choice is saved straight away.
 
+While NFC blocking is on, you can tick more apps, but the ticked ones cannot be unticked: their checkboxes are greyed out.
+
 ### Tab 2: Schedule
 
 - A list of time periods.
