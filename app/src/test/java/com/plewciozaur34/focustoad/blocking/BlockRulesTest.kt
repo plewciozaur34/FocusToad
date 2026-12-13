@@ -11,22 +11,27 @@ class BlockRulesTest {
 
     @Test
     fun chosenAppIsBlockedWhileNfcIsOn() {
-        assertEquals(BlockReason.NFC, blockReason("com.example.video", nfcOn = true, nfcApps))
+        assertEquals(BlockReason.NFC, blockReason("com.example.video", nfcOn = true, nfcApps, onBreak = false))
     }
 
     @Test
     fun chosenAppIsAllowedWhileNfcIsOff() {
-        assertNull(blockReason("com.example.video", nfcOn = false, nfcApps))
+        assertNull(blockReason("com.example.video", nfcOn = false, nfcApps, onBreak = false))
     }
 
     @Test
     fun otherAppIsAllowed() {
-        assertNull(blockReason("com.example.maps", nfcOn = true, nfcApps))
+        assertNull(blockReason("com.example.maps", nfcOn = true, nfcApps, onBreak = false))
     }
 
     @Test
     fun nothingIsBlockedWhenNoAppsAreChosen() {
-        assertNull(blockReason("com.example.video", nfcOn = true, emptySet()))
+        assertNull(blockReason("com.example.video", nfcOn = true, emptySet(), onBreak = false))
+    }
+
+    @Test
+    fun nothingIsBlockedDuringABreak() {
+        assertNull(blockReason("com.example.video", nfcOn = true, nfcApps, onBreak = true))
     }
 
     @Test

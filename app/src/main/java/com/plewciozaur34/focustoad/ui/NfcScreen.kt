@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
+import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
@@ -102,6 +103,10 @@ fun NfcScreen(
     tag: TagUiState,
     onRegisterTag: () -> Unit,
     onCancelRegisterTag: () -> Unit,
+    lastBreak: EmergencyBreak?,
+    breakMinutes: Int,
+    onStartBreak: () -> Unit,
+    onEndBreak: () -> Unit,
     onChooseApps: () -> Unit,
     missing: List<PermissionStep>,
     onSetUp: (PermissionStep) -> Unit,
@@ -125,6 +130,13 @@ fun NfcScreen(
                 )
             }
         }
+        BreakCard(
+            lastBreak = lastBreak,
+            blockActive = nfcOn,
+            minutes = breakMinutes,
+            onStart = onStartBreak,
+            onEnd = onEndBreak
+        )
         TagCard(nfcOn, tag, onRegisterTag, onCancelRegisterTag)
         ToadCard {
             Text(

@@ -22,3 +22,4 @@ What changed in each version of FocusToad.
 - The app and the blocked screen now switch between day and night at the times set in settings, and the app screens have placeholder background pictures. The temporary day/night buttons are gone.
 - New colors, taken from the app icon, for both day and night. The placeholder pictures match them.
 - The blocked screen now shows the toad from the app icon on a plain sage background by day and a dark plum one at night.
+- Added an emergency break: once a day you can pause all blocks for the length set in settings, from the NFC tab. You can end it early. When it ends, an open blocked app is covered again.

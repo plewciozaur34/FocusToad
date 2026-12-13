@@ -65,6 +65,11 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-13
 - **Details:** Android draws a light start screen before FocusToad knows whether it is night, so at night the app and possibly the blocked screen may flash light for a moment. They should stay dark. Not yet seen on the phone.
 
+### #10: The wrong app may be blocked when a break ends
+- **Type:** question
+- **Found:** 2026-12-13
+- **Details:** When a break runs out, FocusToad blocks the app it last saw opening. If the phone does not report going home by gesture, or switching apps from recents, the blocked screen could appear over the home screen, or an open blocked app could stay uncovered. Test both on the phone. If either fails, confirm the current app with usage access when the break ends.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git

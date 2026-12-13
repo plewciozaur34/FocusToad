@@ -12,11 +12,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 private const val TAG = "AppDetector"
+private const val BREAK_CHECK_MS = 1000L
 
 /**
  * Notices which app is on the screen, and covers it with the blocked screen if it is blocked.
@@ -27,18 +30,23 @@ class AppDetectorService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var nfcApps: Set<String> = emptySet()
     private var nfcOn = false
+    private var lastBreak: EmergencyBreak? = null
+    // The app on the screen, so it can be blocked when a break ends while it is open.
+    private var foregroundPackage: String? = null
     private var lastShownPackage: String? = null
     private var lastShownAtMs = 0L
 
     /** Called once Android has started the service. */
     override fun onServiceConnected() {
         val store = NfcAppsStore(this)
+        val breakStore = BreakStore(this)
         // Read once right away, so an app that is already open when the service starts
         // (for example after a restart) is not let through while the list loads.
         try {
             runBlocking {
                 nfcApps = store.apps.first()
                 nfcOn = store.isOn.first()
+                lastBreak = breakStore.lastBreak.first()
             }
         } catch (e: IOException) {
             Log.w(TAG, "Could not read the NFC settings", e)
@@ -58,6 +66,21 @@ class AppDetectorService : AccessibilityService() {
                 Log.w(TAG, "Stopped reading the on/off state", e)
             }
         }
+        scope.launch {
+            try {
+                // collectLatest stops the waiting below if the break is changed meanwhile.
+                breakStore.lastBreak.collectLatest { saved ->
+                    lastBreak = saved
+                    if (!isOnBreak(saved, currentMoment(this@AppDetectorService))) return@collectLatest
+                    // Checks often instead of sleeping until the end, because a single
+                    // long wait does not count the time the phone is asleep.
+                    while (isOnBreak(saved, currentMoment(this@AppDetectorService))) delay(BREAK_CHECK_MS)
+                    foregroundPackage?.let(::blockIfNeeded)
+                }
+            } catch (e: IOException) {
+                Log.w(TAG, "Stopped reading the emergency break", e)
+            }
+        }
     }
 
     /** Called every time a new window appears: an app, but also a dialog or the keyboard. */
@@ -67,7 +90,14 @@ class AppDetectorService : AccessibilityService() {
         // The keyboard or the notification shade appearing doesn't mean you left the app.
         if (!isAppScreen(packageName, className)) return
 
-        val reason = blockReason(packageName, nfcOn, nfcApps) ?: return
+        foregroundPackage = packageName
+        blockIfNeeded(packageName)
+    }
+
+    /** Shows the blocked screen if [packageName] is blocked right now. */
+    private fun blockIfNeeded(packageName: String) {
+        val onBreak = isOnBreak(lastBreak, currentMoment(this))
+        val reason = blockReason(packageName, nfcOn, nfcApps, onBreak) ?: return
         val now = SystemClock.elapsedRealtime()
         if (!shouldShowBlockedScreen(packageName, lastShownPackage, lastShownAtMs, now)) return
         lastShownPackage = packageName

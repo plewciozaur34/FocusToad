@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.apps.loadInstalledApps
+import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.settings.Settings
@@ -41,6 +42,9 @@ fun MainScreen(
     tag: TagUiState,
     onRegisterTag: () -> Unit,
     onCancelRegisterTag: () -> Unit,
+    lastBreak: EmergencyBreak? = null,
+    onStartBreak: () -> Unit = {},
+    onEndBreak: () -> Unit = {},
     settings: Settings = Settings(),
     onNightStartChange: (Int) -> Unit = {},
     onNightEndChange: (Int) -> Unit = {},
@@ -110,6 +114,10 @@ fun MainScreen(
                 tag = tag,
                 onRegisterTag = onRegisterTag,
                 onCancelRegisterTag = onCancelRegisterTag,
+                lastBreak = lastBreak,
+                breakMinutes = settings.breakMinutes,
+                onStartBreak = onStartBreak,
+                onEndBreak = onEndBreak,
                 onChooseApps = { choosingApps = true },
                 missing = missing,
                 onSetUp = onSetUp,

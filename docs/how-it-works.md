@@ -102,6 +102,12 @@ A cozy, pixel-game style is planned for later. To make that a swap and not a rew
 
 - Pauses **all** blocks for the length set in settings.
 - Can be used once a day. It becomes available again at midnight.
+- Started with a button on the NFC tab, after a confirmation. The button is only there while a block is active.
+- While it runs, the NFC tab shows when it ends, with a button to end it early. An early end still uses up the day's break.
+- When it ends, a blocked app that is open is covered by the blocked screen.
+- It only pauses blocking: blocks stay on, so their settings still can only be made stricter.
+- Its length is timed by the phone's running timer, so changing the clock does not stretch or replay it. Restarting the phone ends it, and it counts as used.
+- Which day it is comes from the phone's clock, so setting the date forward gives a new break.
 
 ## Lost tag
 

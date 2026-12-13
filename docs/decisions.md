@@ -160,3 +160,16 @@ Why things are the way they are. Add new entries at the bottom.
 |---|---|
 | The app uses the icon's colors, replacing "Swamp witch" | My choice. The old values are kept in issue #2. |
 | The placeholder pictures are redrawn in the same colors | So they don't clash until the real ones are drawn. |
+
+## 2026-12-13: Emergency break
+
+| Decision | Reason |
+|---|---|
+| It is started on the NFC tab, not on the blocked screen | My choice. Opening FocusToad on purpose makes it less of an impulse. |
+| It asks to confirm before starting | My choice. There is only one a day. |
+| It can be ended early, and still counts as used | My choice. Ending it only makes things stricter. |
+| The button is only shown while a block is active | So the day's break cannot be wasted when nothing is blocked. |
+| Edits stay locked during the break | The block is paused, not off. Otherwise a break would be a way to remove apps for good. |
+| It is timed by the time since the phone started, not by the clock | Otherwise setting the clock back would replay the break as often as you like. |
+| Restarting the phone ends a running break | My choice. That timer starts over on a restart, and going by the clock again would reopen the loophole. |
+| The service checks every second while a break runs | So a blocked app that is open is covered when the break ends, also after the phone has slept. |

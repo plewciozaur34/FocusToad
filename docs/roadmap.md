@@ -29,7 +29,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Only allow stricter edits while a block is active
 - [x] Settings screen
 - [x] Day/night switching at times set in settings, with placeholder backgrounds
-- [ ] Emergency break, once a day
+- [x] Emergency break, once a day
 - [ ] Lost-tag reset after 24 hours
 
 ## 5. Schedules

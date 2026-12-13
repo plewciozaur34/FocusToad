@@ -1,6 +1,5 @@
 package com.plewciozaur34.focustoad.ui
 
-import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,7 +29,6 @@ import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.components.ToadTimeDialog
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /** The full-screen settings, opened with the gear on any tab. */
 @Composable
@@ -89,8 +86,7 @@ private fun NightCard(
 @Composable
 private fun TimeButton(label: Int, minutes: Int, onChange: (Int) -> Unit) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val pattern = if (DateFormat.is24HourFormat(LocalContext.current)) "HH:mm" else "h:mm a"
-    val time = LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofPattern(pattern))
+    val time = timeText(LocalTime.of(minutes / 60, minutes % 60))
     ToadSecondaryButton(stringResource(label, time), onClick = { picking = true })
     if (picking) {
         ToadTimeDialog(

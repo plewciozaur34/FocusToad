@@ -28,6 +28,15 @@
     <string name="tap_turned_off">NFC blocking is off</string>
     <string name="tap_not_your_tag">This is not your FocusToad tag.</string>
     <string name="tap_failed">Could not read the tag. Try again.</string>
+    <string name="break_available">Pauses all blocks for %1$d min. Once a day.</string>
+    <string name="break_take">Take a break</string>
+    <string name="break_running">All blocks are paused until %1$s.</string>
+    <string name="break_end">End break now</string>
+    <string name="break_used">Used today. Available again at midnight.</string>
+    <string name="break_confirm_title">Start your emergency break?</string>
+    <string name="break_confirm_text">All blocks pause for %1$d min. This is your only break today.</string>
+    <string name="break_confirm_yes">Start break</string>
+    <string name="break_confirm_no">Not now</string>
     <string name="nfc_apps_title">Blocked by your NFC tag</string>
     <string name="nfc_empty">No apps chosen yet.</string>
     <string name="schedule_empty">Your scheduled blocks will show up here.</string>

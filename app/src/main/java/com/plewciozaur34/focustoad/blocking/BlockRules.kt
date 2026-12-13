@@ -5,10 +5,15 @@ enum class BlockReason { NFC }
 
 /**
  * The one place that decides whether an app is blocked. Returns why [packageName] is blocked
- * right now, or null if it can be used.
+ * right now, or null if it can be used. During an emergency break ([onBreak]) nothing is blocked.
  */
-fun blockReason(packageName: String, nfcOn: Boolean, nfcApps: Set<String>): BlockReason? =
-    if (nfcOn && packageName in nfcApps) BlockReason.NFC else null
+fun blockReason(
+    packageName: String,
+    nfcOn: Boolean,
+    nfcApps: Set<String>,
+    onBreak: Boolean
+): BlockReason? =
+    if (!onBreak && nfcOn && packageName in nfcApps) BlockReason.NFC else null
 
 /**
  * Whether an app may be ticked ([blocked] is true) or unticked on the NFC list. While NFC blocking

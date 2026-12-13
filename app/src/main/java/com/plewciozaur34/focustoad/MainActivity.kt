@@ -25,6 +25,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.plewciozaur34.focustoad.apps.NfcAppsStore
+import com.plewciozaur34.focustoad.blocking.BreakStore
+import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
@@ -42,6 +44,7 @@ import com.plewciozaur34.focustoad.ui.MainScreen
 import com.plewciozaur34.focustoad.ui.PermissionWalkthrough
 import com.plewciozaur34.focustoad.ui.rememberIsNight
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.util.concurrent.atomic.AtomicBoolean
@@ -51,6 +54,9 @@ private const val POLL_MS = 200L
 private const val FALLBACK_WAIT_MS = 3_000L
 // A refusal faster than this means Android showed no dialog.
 private const val NO_DIALOG_MS = 500L
+
+/** The saved break, wrapped so that "not read yet" differs from "never taken". */
+private data class SavedBreak(val last: EmergencyBreak?)
 
 class MainActivity : ComponentActivity() {
     private lateinit var nfcAppsStore: NfcAppsStore
@@ -94,12 +100,15 @@ class MainActivity : ComponentActivity() {
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         val walkthroughStore = WalkthroughStore(this)
         val settingsStore = SettingsStore(this)
+        val breakStore = BreakStore(this)
+        val savedBreaks = breakStore.lastBreak.map(::SavedBreak)
         refreshPermissions()
         setContent {
             // null until the saved choice has been read.
             val nfcApps by nfcAppsStore.apps.collectAsState(initial = null)
             val nfcOn by nfcAppsStore.isOn.collectAsState(initial = false)
             val tag by nfcAppsStore.tag.collectAsState(initial = null)
+            val savedBreak by savedBreaks.collectAsState(initial = null)
             val walkthroughDone by walkthroughStore.isDone.collectAsState(initial = null)
             val settings by settingsStore.settings.collectAsState(initial = null)
             // The steps the walkthrough is showing. Empty while it is closed.
@@ -116,6 +125,7 @@ class MainActivity : ComponentActivity() {
                 val apps = nfcApps
                 val done = walkthroughDone
                 val saved = settings
+                val breaks = savedBreak
                 if (steps.isNotEmpty()) {
                     PermissionWalkthrough(
                         steps = steps,
@@ -127,7 +137,7 @@ class MainActivity : ComponentActivity() {
                             lifecycleScope.launch { walkthroughStore.setDone() }
                         }
                     )
-                } else if (apps != null && saved != null && done != null &&
+                } else if (apps != null && saved != null && breaks != null && done != null &&
                     (done || missing.isEmpty())
                 ) {
                     MainScreen(
@@ -145,6 +155,13 @@ class MainActivity : ComponentActivity() {
                         ),
                         onRegisterTag = ::startScanning,
                         onCancelRegisterTag = ::stopScanning,
+                        lastBreak = breaks.last,
+                        onStartBreak = {
+                            lifecycleScope.launch {
+                                breakStore.start(saved.breakMinutes, nfcAppsStore.isOn)
+                            }
+                        },
+                        onEndBreak = { lifecycleScope.launch { breakStore.end() } },
                         settings = saved,
                         onNightStartChange = { minutes ->
                             lifecycleScope.launch { settingsStore.setNightStart(minutes) }
