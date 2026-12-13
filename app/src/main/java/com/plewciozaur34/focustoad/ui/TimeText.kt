@@ -12,3 +12,7 @@ fun timeText(time: LocalTime): String {
     val pattern = if (DateFormat.is24HourFormat(LocalContext.current)) "HH:mm" else "h:mm a"
     return time.format(DateTimeFormatter.ofPattern(pattern))
 }
+
+/** The same, for a time counted in minutes from midnight. */
+@Composable
+fun timeText(minutes: Int): String = timeText(LocalTime.of(minutes / 60, minutes % 60))

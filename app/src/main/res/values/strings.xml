@@ -40,6 +40,42 @@
     <string name="nfc_apps_title">Blocked by your NFC tag</string>
     <string name="nfc_empty">No apps chosen yet.</string>
     <string name="schedule_empty">Your scheduled blocks will show up here.</string>
+    <string name="schedule_add">Add period</string>
+    <string name="schedule_edit">Edit</string>
+    <string name="schedule_every_day">Every day</string>
+    <!-- Monday first. -->
+    <string-array name="day_names">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string name="schedule_times">%1$s–%2$s</string>
+    <string name="schedule_times_overnight">%1$s–%2$s (next day)</string>
+    <string name="schedule_no_apps">No apps</string>
+    <string name="schedule_off">Switched off</string>
+    <string name="schedule_switch">On or off: %1$s</string>
+    <string name="period_new_title">New period</string>
+    <string name="period_edit_title">Edit period</string>
+    <string name="period_name">Name (optional)</string>
+    <string name="period_days">Days</string>
+    <string name="period_time">Time</string>
+    <string name="period_start">Starts at %1$s</string>
+    <string name="period_end">Ends at %1$s</string>
+    <string name="period_overnight">Ends the next day. The chosen days are the days it starts.</string>
+    <string name="period_apps">Blocked apps</string>
+    <string name="period_problem_days">Choose at least one day.</string>
+    <string name="period_problem_times">The start and end cannot be the same time.</string>
+    <string name="period_problem_apps">Choose at least one app.</string>
+    <string name="period_save">Save</string>
+    <string name="period_delete">Delete period</string>
+    <string name="period_delete_title">Delete this period?</string>
+    <string name="period_delete_text">It cannot be brought back.</string>
+    <string name="period_delete_yes">Delete</string>
+    <string name="period_delete_no">Keep it</string>
     <string name="limit_empty">Your daily limits will show up here.</string>
 
     <string name="choose_apps">Choose apps</string>

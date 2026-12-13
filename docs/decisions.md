@@ -188,3 +188,14 @@ Why things are the way they are. Add new entries at the bottom.
 | Decision | Reason |
 |---|---|
 | Ways to get out of a block by changing the phone's clock or date are no longer guarded against or tracked as problems | My choice. I won't do that. Guards already built stay. |
+
+## 2026-12-13: Schedule periods
+
+| Decision | Reason |
+|---|---|
+| A period's name is optional | My choice. Without one it is listed by its days. |
+| Each period has an on/off switch | My choice. Useful for a week off, without deleting it. |
+| Starting and ending at the same time cannot be saved | My choice. It could mean nothing or a whole day. |
+| While a period is blocking, only apps can be added to it | My choice. Simple and without loopholes. Built with the blocking step. |
+| An edited period is kept only when Save is pressed | A half-made period should not start blocking. |
+| Periods are stored with DataStore, one value for each field | No extra library or database is needed for a few periods. |

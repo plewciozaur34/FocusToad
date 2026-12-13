@@ -30,9 +30,7 @@ import com.plewciozaur34.focustoad.ui.components.ToadChoiceChips
 import com.plewciozaur34.focustoad.ui.components.ToadConfirmDialog
 import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
-import com.plewciozaur34.focustoad.ui.components.ToadTimeDialog
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
-import java.time.LocalTime
 
 /** The full-screen settings, opened with the gear on any tab. */
 @Composable
@@ -86,24 +84,6 @@ private fun NightCard(
         Text(stringResource(R.string.settings_night_text))
         TimeButton(R.string.settings_night_start, settings.nightStart, onStartChange)
         TimeButton(R.string.settings_night_end, settings.nightEnd, onEndChange)
-    }
-}
-
-/** A button showing a time of day, which opens a clock to change it. */
-@Composable
-private fun TimeButton(label: Int, minutes: Int, onChange: (Int) -> Unit) {
-    var picking by rememberSaveable { mutableStateOf(false) }
-    val time = timeText(LocalTime.of(minutes / 60, minutes % 60))
-    ToadSecondaryButton(stringResource(label, time), onClick = { picking = true })
-    if (picking) {
-        ToadTimeDialog(
-            minutes = minutes,
-            onPick = {
-                onChange(it)
-                picking = false
-            },
-            onDismiss = { picking = false }
-        )
     }
 }
 

@@ -41,6 +41,7 @@ import com.plewciozaur34.focustoad.permissions.isAccessibilityOn
 import com.plewciozaur34.focustoad.permissions.isUsageAccessAllowed
 import com.plewciozaur34.focustoad.permissions.missingSteps
 import com.plewciozaur34.focustoad.permissions.settingsIntent
+import com.plewciozaur34.focustoad.schedule.ScheduleStore
 import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.settings.SettingsStore
 import com.plewciozaur34.focustoad.ui.MainScreen
@@ -106,6 +107,7 @@ class MainActivity : ComponentActivity() {
         val walkthroughStore = WalkthroughStore(this)
         val settingsStore = SettingsStore(this)
         val breakStore = BreakStore(this)
+        val scheduleStore = ScheduleStore(this)
         val savedBreaks = breakStore.lastBreak.map(::SavedBreak)
         refreshPermissions()
         // Also here, so a due reset shows at once, even with the accessibility service off.
@@ -124,6 +126,7 @@ class MainActivity : ComponentActivity() {
             val tag by nfcAppsStore.tag.collectAsState(initial = null)
             val resetRequest by nfcAppsStore.resetRequest.collectAsState(initial = null as ResetRequest?)
             val savedBreak by savedBreaks.collectAsState(initial = null)
+            val periods by scheduleStore.periods.collectAsState(initial = null)
             val walkthroughDone by walkthroughStore.isDone.collectAsState(initial = null)
             val settings by settingsStore.settings.collectAsState(initial = null)
             // The steps the walkthrough is showing. Empty while it is closed.
@@ -141,6 +144,7 @@ class MainActivity : ComponentActivity() {
                 val done = walkthroughDone
                 val saved = settings
                 val breaks = savedBreak
+                val schedule = periods
                 if (steps.isNotEmpty()) {
                     PermissionWalkthrough(
                         steps = steps,
@@ -153,6 +157,7 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 } else if (apps != null && saved != null && breaks != null && done != null &&
+                    schedule != null &&
                     (done || missing.isEmpty())
                 ) {
                     MainScreen(
@@ -198,6 +203,16 @@ class MainActivity : ComponentActivity() {
                             // Or a tag could be registered with the NFC tab out of sight.
                             stopScanning()
                             steps = listOf(step)
+                        },
+                        periods = schedule,
+                        onSavePeriod = { period ->
+                            lifecycleScope.launch { scheduleStore.save(period) }
+                        },
+                        onDeletePeriod = { id ->
+                            lifecycleScope.launch { scheduleStore.delete(id) }
+                        },
+                        onPeriodEnabledChange = { id, enabled ->
+                            lifecycleScope.launch { scheduleStore.setEnabled(id, enabled) }
                         }
                     )
                 }

@@ -27,9 +27,13 @@ While NFC blocking is on, you can tick more apps, but the ticked ones cannot be 
 
 ### Tab 2: Schedule
 
-- A list of time periods.
-- Each period has its own weekdays, start time, end time and apps.
-- A period can run overnight, for example 23:00–07:00.
+- A list of time periods, in the order they were added, with a button to add one.
+- Each period has its own weekdays, start time, end time and apps, and a name if you give it one.
+- A period can run overnight, for example 23:00–07:00. Its weekdays are the days it starts on.
+- It cannot start and end at the same time. It also needs at least one day and one app.
+- Each period has an on/off switch. A period that is off blocks nothing.
+- A period is added, changed or deleted on its own screen. Changes are kept when you press Save; going back throws them away. Deleting asks first.
+- While a period is blocking, you can only add apps to it. Its days and times are locked, and it cannot be switched off or deleted.
 
 Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
 

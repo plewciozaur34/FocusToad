@@ -20,6 +20,7 @@ import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.blocking.ResetRequest
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.permissions.PermissionStep
+import com.plewciozaur34.focustoad.schedule.SchedulePeriod
 import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadTab
@@ -56,11 +57,20 @@ fun MainScreen(
     // Called when the settings screen is opened.
     onOpenSettings: () -> Unit = {},
     missing: List<PermissionStep> = emptyList(),
-    onSetUp: (PermissionStep) -> Unit = {}
+    onSetUp: (PermissionStep) -> Unit = {},
+    periods: List<SchedulePeriod> = emptyList(),
+    onSavePeriod: (SchedulePeriod) -> Unit = {},
+    onDeletePeriod: (id: Int) -> Unit = {},
+    onPeriodEnabledChange: (id: Int, enabled: Boolean) -> Unit = { _, _ -> }
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.Nfc) }
     var choosingApps by rememberSaveable { mutableStateOf(false) }
     var inSettings by rememberSaveable { mutableStateOf(false) }
+    // The schedule period open in the editor, with its unsaved changes, or null.
+    var editing by rememberSaveable(stateSaver = PeriodSaver) {
+        mutableStateOf<SchedulePeriod?>(null)
+    }
+    var choosingPeriodApps by rememberSaveable { mutableStateOf(false) }
     val openSettings = {
         onOpenSettings()
         inSettings = true
@@ -69,9 +79,11 @@ fun MainScreen(
     val context = LocalContext.current
     // Previews in Android Studio have no phone to ask for its apps.
     val isPreview = LocalInspectionMode.current
-    // null while the list is still loading. It is loaded again whenever the app list is
+    // null while the list is still loading. It is loaded again whenever an app list is
     // opened or closed, so newly installed apps show up.
-    val installedApps by produceState<List<InstalledApp>?>(initialValue = null, choosingApps) {
+    val installedApps by produceState<List<InstalledApp>?>(
+        initialValue = null, choosingApps, choosingPeriodApps
+    ) {
         value = if (isPreview) emptyList() else loadInstalledApps(context)
     }
 
@@ -80,10 +92,46 @@ fun MainScreen(
         ChooseAppsScreen(
             apps = installedApps,
             chosen = nfcApps,
-            nfcOn = nfcOn,
+            locked = nfcOn,
             onAppChange = onNfcAppChange,
             onBack = { choosingApps = false }
         )
+        return
+    }
+
+    val period = editing
+    if (period != null) {
+        if (choosingPeriodApps) {
+            ChooseAppsScreen(
+                apps = installedApps,
+                chosen = period.apps,
+                locked = false,
+                onAppChange = { packageName, checked ->
+                    // From the latest state, so quick taps don't undo each other.
+                    editing = editing?.let {
+                        it.copy(apps = if (checked) it.apps + packageName else it.apps - packageName)
+                    }
+                },
+                onBack = { choosingPeriodApps = false }
+            )
+        } else {
+            EditPeriodScreen(
+                period = period,
+                apps = installedApps,
+                onChange = { editing = it },
+                onChooseApps = { choosingPeriodApps = true },
+                onSave = {
+                    // A second tap before the screen closes finds nothing left to save.
+                    editing?.let(onSavePeriod)
+                    editing = null
+                },
+                onDelete = {
+                    onDeletePeriod(period.id)
+                    editing = null
+                },
+                onBack = { editing = null }
+            )
+        }
         return
     }
 
@@ -132,7 +180,15 @@ fun MainScreen(
                 onOpenSettings = openSettings,
                 modifier = modifier
             )
-            MainTab.Schedule -> ScheduleScreen(openSettings, modifier)
+            MainTab.Schedule -> ScheduleScreen(
+                periods = periods,
+                apps = installedApps,
+                onAdd = { editing = SchedulePeriod() },
+                onEdit = { editing = it },
+                onEnabledChange = onPeriodEnabledChange,
+                onOpenSettings = openSettings,
+                modifier = modifier
+            )
             MainTab.Limit -> LimitScreen(openSettings, modifier)
         }
     }

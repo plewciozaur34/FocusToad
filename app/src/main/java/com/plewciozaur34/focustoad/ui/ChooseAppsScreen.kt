@@ -25,13 +25,14 @@ import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 
 /**
  * A full-screen list of the apps on the phone, where you tick the ones to block.
- * [apps] is null while the list is still loading. While [nfcOn], ticked apps cannot be unticked.
+ * [apps] is null while the list is still loading. While [locked], which is when NFC blocking is on,
+ * ticked apps cannot be unticked.
  */
 @Composable
 fun ChooseAppsScreen(
     apps: List<InstalledApp>?,
     chosen: Set<String>,
-    nfcOn: Boolean,
+    locked: Boolean,
     onAppChange: (packageName: String, checked: Boolean) -> Unit,
     onBack: () -> Unit
 ) {
@@ -56,7 +57,7 @@ fun ChooseAppsScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.primary
             )
-            if (nfcOn) Text(stringResource(R.string.choose_apps_locked))
+            if (locked) Text(stringResource(R.string.choose_apps_locked))
 
             if (apps == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
@@ -71,7 +72,7 @@ fun ChooseAppsScreen(
                         ToadCheckCard(
                             checked = checked,
                             onCheckedChange = { onAppChange(app.packageName, it) },
-                            enabled = canChangeNfcApp(blocked = !checked, nfcOn = nfcOn)
+                            enabled = canChangeNfcApp(blocked = !checked, nfcOn = locked)
                         ) {
                             AppLabel(app)
                         }
