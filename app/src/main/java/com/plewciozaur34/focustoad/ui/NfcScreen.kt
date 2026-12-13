@@ -17,6 +17,7 @@ import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.nfc.canRegisterTag
+import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
@@ -61,6 +62,26 @@ private fun TagCard(
     }
 }
 
+/** Lists what has been switched off or never allowed, with a button to set up each one. */
+@Composable
+private fun MissingPermissionsCard(
+    missing: List<PermissionStep>,
+    onSetUp: (PermissionStep) -> Unit
+) {
+    ToadCard {
+        Text(
+            text = stringResource(R.string.permissions_missing_title),
+            style = MaterialTheme.typography.titleMedium
+        )
+        missing.forEach { step ->
+            ToadSecondaryButton(
+                stringResource(R.string.permissions_missing_set_up, stringResource(step.title())),
+                onClick = { onSetUp(step) }
+            )
+        }
+    }
+}
+
 @StringRes
 private fun RegisterResult.message(): Int = when (this) {
     RegisterResult.Success -> R.string.tag_result_success
@@ -84,9 +105,12 @@ fun NfcScreen(
     isNight: Boolean,
     onToggleNight: () -> Unit,
     onChooseApps: () -> Unit,
+    missing: List<PermissionStep>,
+    onSetUp: (PermissionStep) -> Unit,
     modifier: Modifier = Modifier
 ) {
     TabScreen(R.string.tab_nfc, modifier) {
+        if (missing.isNotEmpty()) MissingPermissionsCard(missing, onSetUp)
         ToadCard {
             Text(
                 text = stringResource(if (nfcOn) R.string.nfc_status_on else R.string.nfc_status_off),

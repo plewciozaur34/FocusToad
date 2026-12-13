@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- To count time for the daily limits. Allowed by hand in the phone's settings. Nothing uses it yet. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- For the 5-minute warnings. Nothing uses it yet. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

@@ -38,11 +38,6 @@ Night colors of the removed themes (main, second, highlight, background):
 
 Mixing themes is also an option, for example Moss with the pink highlight from Lily pond.
 
-### #3: Ask for notification permission
-- **Type:** task
-- **Found:** 2026-12-11
-- **Details:** `POST_NOTIFICATIONS` is declared in `AndroidManifest.xml`, but the app never asks for it at run time, so Android keeps notifications off. It must be requested before the 5-minute warnings (milestones 5 and 6) can show.
-
 ### #4: Revisit the blocked screen messages
 - **Type:** task
 - **Found:** 2026-12-11
@@ -70,3 +65,9 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-10
 - **Details:** Android Studio changed `.idea/gradle.xml` and `.idea/misc.xml` and created new files in `.idea/` that git does not track. Each should be committed or added to `.gitignore`.
 - **Fixed:** 2026-12-10. Shared project settings are committed; `deploymentTargetSelector.xml` is ignored.
+
+### #3: Ask for notification permission
+- **Type:** task
+- **Found:** 2026-12-11
+- **Details:** `POST_NOTIFICATIONS` is declared in `AndroidManifest.xml`, but the app never asks for it at run time, so Android keeps notifications off. It must be requested before the 5-minute warnings (milestones 5 and 6) can show.
+- **Fixed:** 2026-12-13. The permission walkthrough asks for it, and the NFC tab shows a card while notifications are off.

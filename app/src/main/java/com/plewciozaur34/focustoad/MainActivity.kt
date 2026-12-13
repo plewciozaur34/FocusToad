@@ -1,5 +1,7 @@
 package com.plewciozaur34.focustoad
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.Ndef
@@ -14,6 +16,8 @@ import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +29,15 @@ import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.nfc.registerTag
+import com.plewciozaur34.focustoad.permissions.PermissionStep
+import com.plewciozaur34.focustoad.permissions.WalkthroughStore
+import com.plewciozaur34.focustoad.permissions.areNotificationsOn
+import com.plewciozaur34.focustoad.permissions.isAccessibilityOn
+import com.plewciozaur34.focustoad.permissions.isUsageAccessAllowed
+import com.plewciozaur34.focustoad.permissions.missingSteps
+import com.plewciozaur34.focustoad.permissions.settingsIntent
 import com.plewciozaur34.focustoad.ui.MainScreen
+import com.plewciozaur34.focustoad.ui.PermissionWalkthrough
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -34,6 +46,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 private const val HOLD_LIMIT_MS = 15_000L
 private const val POLL_MS = 200L
 private const val FALLBACK_WAIT_MS = 3_000L
+// A refusal faster than this means Android showed no dialog.
+private const val NO_DIALOG_MS = 500L
 
 class MainActivity : ComponentActivity() {
     private lateinit var nfcAppsStore: NfcAppsStore
@@ -46,6 +60,24 @@ class MainActivity : ComponentActivity() {
     private var scanning by mutableStateOf(false)
     private var registerResult by mutableStateOf<RegisterResult?>(null)
 
+    // What is not allowed or switched on yet.
+    private var missing by mutableStateOf(emptyList<PermissionStep>())
+
+    // When the notification permission was last asked for.
+    private var askedAtMs = 0L
+
+    private val askForNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            // After being refused for good, Android no longer asks, so only the settings are left.
+            // Closing the dialog without choosing looks the same, except that it takes longer.
+            val noDialog = SystemClock.elapsedRealtime() - askedAtMs < NO_DIALOG_MS
+            if (!granted && noDialog &&
+                !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+            ) {
+                startActivity(settingsIntent(this, PermissionStep.Notifications))
+            }
+        }
+
     // Numbers each scan, so a late result from a cancelled scan can be told apart and ignored.
     private var scanId = 0
 
@@ -57,16 +89,40 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         nfcAppsStore = NfcAppsStore(this)
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
+        val walkthroughStore = WalkthroughStore(this)
+        refreshPermissions()
         setContent {
             // null until the saved choice has been read.
             val nfcApps by nfcAppsStore.apps.collectAsState(initial = null)
             val nfcOn by nfcAppsStore.isOn.collectAsState(initial = false)
             val tag by nfcAppsStore.tag.collectAsState(initial = null)
+            val walkthroughDone by walkthroughStore.isDone.collectAsState(initial = null)
+            // The steps the walkthrough is showing. Empty while it is closed.
+            var steps by rememberSaveable { mutableStateOf(emptyList<PermissionStep>()) }
+            // Opens the walkthrough by itself the first time.
+            LaunchedEffect(walkthroughDone) {
+                if (walkthroughDone == false && steps.isEmpty()) {
+                    if (missing.isEmpty()) walkthroughStore.setDone() else steps = missing
+                }
+            }
             // Temporary switch, until day and night follow the times in settings.
             var isNight by rememberSaveable { mutableStateOf(false) }
             FocusToadTheme(isNight = isNight) {
                 // Waiting avoids showing, and then saving over, an empty choice.
-                nfcApps?.let { apps ->
+                val apps = nfcApps
+                val done = walkthroughDone
+                if (steps.isNotEmpty()) {
+                    PermissionWalkthrough(
+                        steps = steps,
+                        missing = missing,
+                        canClose = done == true,
+                        onAllow = ::allow,
+                        onFinish = {
+                            steps = emptyList()
+                            lifecycleScope.launch { walkthroughStore.setDone() }
+                        }
+                    )
+                } else if (apps != null && done != null && (done || missing.isEmpty())) {
                     MainScreen(
                         nfcApps = apps,
                         onNfcAppChange = { packageName, blocked ->
@@ -83,7 +139,13 @@ class MainActivity : ComponentActivity() {
                         onRegisterTag = ::startScanning,
                         onCancelRegisterTag = ::stopScanning,
                         isNight = isNight,
-                        onToggleNight = { isNight = !isNight }
+                        onToggleNight = { isNight = !isNight },
+                        missing = missing,
+                        onSetUp = { step ->
+                            // Or a tag could be registered with the NFC tab out of sight.
+                            stopScanning()
+                            steps = listOf(step)
+                        }
                     )
                 }
             }
@@ -92,11 +154,40 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Checked again here, because NFC may have been switched on in the phone's settings.
+        refreshPermissions()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Also here, because NFC can be switched from the quick settings without leaving the app.
+        if (hasFocus) refreshPermissions()
+    }
+
+    /** Checked again each time, because all of these can be changed in the phone's settings. */
+    private fun refreshPermissions() {
         availability = when {
             nfcAdapter == null -> NfcAvailability.Missing
             nfcAdapter?.isEnabled == false -> NfcAvailability.Off
             else -> NfcAvailability.Available
+        }
+        missing = missingSteps(
+            accessibilityOn = isAccessibilityOn(this),
+            usageAccessAllowed = isUsageAccessAllowed(this),
+            notificationsOn = areNotificationsOn(this),
+            nfc = availability
+        )
+    }
+
+    /** Asks for [step], or opens the page of the phone's settings where it is allowed. */
+    private fun allow(step: PermissionStep) {
+        val canAsk = step == PermissionStep.Notifications &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (canAsk) {
+            askedAtMs = SystemClock.elapsedRealtime()
+            askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            startActivity(settingsIntent(this, step))
         }
     }
 

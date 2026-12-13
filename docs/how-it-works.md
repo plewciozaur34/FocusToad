@@ -54,6 +54,12 @@ Opening a blocked app shows a full screen with:
 - when it unblocks,
 - a button to go to the home screen.
 
+### Permission walkthrough
+
+- Opens by itself the first time FocusToad is started, with one full screen for each thing that is not yet allowed or switched on: accessibility service, usage access, notifications and NFC.
+- Each step says why it is needed and has a button that asks for it or opens the right settings page. Every step can be skipped.
+- If something is skipped or turned off later, a card at the top of the NFC tab lists it, with a button that opens that step again.
+
 ## Theme
 
 The theme is a swamp-witch toad: mostly purple, with olive green and orange-brown. The colors may still change (issue #2 in [ISSUES.md](../ISSUES.md)).

@@ -19,6 +19,7 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.apps.loadInstalledApps
 import com.plewciozaur34.focustoad.nfc.TagUiState
+import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.ui.components.ToadTab
 import com.plewciozaur34.focustoad.ui.components.ToadTabBar
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
@@ -41,7 +42,9 @@ fun MainScreen(
     onRegisterTag: () -> Unit,
     onCancelRegisterTag: () -> Unit,
     isNight: Boolean,
-    onToggleNight: () -> Unit
+    onToggleNight: () -> Unit,
+    missing: List<PermissionStep> = emptyList(),
+    onSetUp: (PermissionStep) -> Unit = {}
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.Nfc) }
     var choosingApps by rememberSaveable { mutableStateOf(false) }
@@ -89,6 +92,8 @@ fun MainScreen(
                 isNight = isNight,
                 onToggleNight = onToggleNight,
                 onChooseApps = { choosingApps = true },
+                missing = missing,
+                onSetUp = onSetUp,
                 modifier = modifier
             )
             MainTab.Schedule -> ScheduleScreen(modifier)

@@ -24,7 +24,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Remove the in-app "off" button
 
 ## 4. Reliability
-- [ ] Walkthrough for granting permissions
+- [x] Walkthrough for granting permissions
 - [ ] Blocking survives a phone restart
 - [ ] Only allow stricter edits while a block is active
 - [ ] Settings screen

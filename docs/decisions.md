@@ -113,3 +113,12 @@ Why things are the way they are. Add new entries at the bottom.
 | A tag that is not the registered one only shows "This is not your FocusToad tag." | So you can tell the tap was read but did not count. |
 | The tap does nothing if the phone is locked | Android only opens apps for tags when the phone is unlocked, so this is a limit of the phone and not a choice. |
 | After registering, FocusToad keeps reading tags until the tag is moved away (at most 15 seconds; 3 seconds if the tag lists no technology to ask, and blank tags are handled too) | Otherwise the tag still held to the phone counted as a tap and switched blocking on straight after registering. |
+
+## 2026-12-13: Permission walkthrough
+
+| Decision | Reason |
+|---|---|
+| Full screens on the first launch, then a card on the NFC tab for anything missing | My choice. The walkthrough doesn't get in the way again, but a permission turned off later is still noticed. |
+| It asks for all four now, including usage access and notifications, which nothing uses yet | My choice. Everything is granted once. |
+| Every step can be skipped | My choice. The app stays usable if something can't be granted, and for testing. |
+| Only steps that are still missing are shown | There is nothing to do on the others. |
