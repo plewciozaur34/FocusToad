@@ -23,18 +23,20 @@ Template:
 ### #2: Revisit the theme colors
 - **Type:** task
 - **Found:** 2026-12-10
-- **Details:** The app uses the "Swamp witch" colors for now. They are not final and should be looked at again. The colors are in `ui/theme/Color.kt`.
-- **Tried so far:** Three themes, each with day and night colors, switchable on the theme preview screen. The values below are the day colors; the other two themes were removed from the code.
+- **Details:** The app uses the "Wizard toad" colors, taken from the app icon, for now. They are not final and should be looked at again. The colors are in `ui/theme/Color.kt`.
+- **Tried so far:** Three themes, each with day and night colors, switchable on the theme preview screen, then the colors of the icon. The values below are the day colors; only the theme in use is in the code.
 
 | Theme | Main | Second | Highlight | Background | Feel | Status |
 |---|---|---|---|---|---|---|
 | Moss | leaf green `#3F6B2A` | brown `#7A5535` | purple `#7B3FA0` | cream `#F6F3E4` | earthy, warm | removed |
 | Lily pond | teal `#006A60` | fresh green `#4C662B` | pink `#9A3D84` | pale mint `#EFF8F5` | cool, fresh | removed |
-| Swamp witch | purple `#6B3E8E` | olive `#5E6300` | orange-brown `#8B5000` | pale lilac `#F8F2F7` | bold, magical | in use |
+| Swamp witch | purple `#6B3E8E` | olive `#5E6300` | orange-brown `#8B5000` | pale lilac `#F8F2F7` | bold, magical | removed |
+| Wizard toad | hat purple `#6B3E75` | toad olive `#676633` | brown `#4C3E24`, with gold `#FBB954` | pale sage `#F3F4E9` | matches the icon | in use |
 
 Night colors of the removed themes (main, second, highlight, background):
 - Moss: `#A7D28D`, `#EDBD96`, `#E0B6FF`, `#14160F`
 - Lily pond: `#82D5C8`, `#B1D18A`, `#FFACE3`, `#0C1716`
+- Swamp witch: `#DCB8FF`, `#C7CE61`, `#FFB870`, `#16111A`
 
 Mixing themes is also an option, for example Moss with the pink highlight from Lily pond.
 
@@ -58,10 +60,10 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-11
 - **Details:** Registering saves the tag's serial number, and tapping must match it. Some tags and phone modes report a random number on each tap, and those would never match. NTAG215 is fine. Test the tap-to-toggle step with any other tag you want to use.
 
-### #8: What if night starts and ends at the same time?
-- **Type:** question
+### #9: A light flash when opening FocusToad at night
+- **Type:** bug
 - **Found:** 2026-12-13
-- **Details:** The settings screen allows the same start and end time. Decide what it means (no night, or always night) when building the day/night switching.
+- **Details:** Android draws a light start screen before FocusToad knows whether it is night, so at night the app and possibly the blocked screen may flash light for a moment. They should stay dark. Not yet seen on the phone.
 
 ## Done
 
@@ -76,3 +78,9 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-11
 - **Details:** `POST_NOTIFICATIONS` is declared in `AndroidManifest.xml`, but the app never asks for it at run time, so Android keeps notifications off. It must be requested before the 5-minute warnings (milestones 5 and 6) can show.
 - **Fixed:** 2026-12-13. The permission walkthrough asks for it, and the NFC tab shows a card while notifications are off.
+
+### #8: What if night starts and ends at the same time?
+- **Type:** question
+- **Found:** 2026-12-13
+- **Details:** The settings screen allows the same start and end time. Decide what it means (no night, or always night) when building the day/night switching.
+- **Fixed:** 2026-12-13. It is always day.

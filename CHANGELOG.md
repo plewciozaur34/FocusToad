@@ -19,3 +19,6 @@ What changed in each version of FocusToad.
 - Added a walkthrough that opens on the first launch and helps you turn on the accessibility service, usage access, notifications and NFC. Anything skipped or turned off later shows in a card on the NFC tab.
 - While NFC blocking is on, you can add apps to block but not remove them.
 - Added a settings screen behind a gear icon on each tab, with the night start and end times and the emergency break length. They are saved but do nothing yet. The break length is locked while NFC blocking is on. The lost-tag reset button is not available yet.
+- The app and the blocked screen now switch between day and night at the times set in settings, and the app screens have placeholder background pictures. The temporary day/night buttons are gone.
+- New colors, taken from the app icon, for both day and night. The placeholder pictures match them.
+- The blocked screen now shows the toad from the app icon on a plain sage background by day and a dark plum one at night.

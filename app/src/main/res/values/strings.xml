@@ -97,8 +97,4 @@
     <string name="blocked_by_nfc">Blocked by your NFC tag.</string>
     <string name="blocked_until_nfc">It stays blocked until you tap the tag again.</string>
     <string name="go_home">Go to home screen</string>
-
-    <!-- Temporary button for checking both sets of colors. -->
-    <string name="temp_show_night">Show night</string>
-    <string name="temp_show_day">Show day</string>
 </resources>

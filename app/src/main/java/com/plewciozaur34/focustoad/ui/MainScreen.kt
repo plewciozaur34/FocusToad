@@ -2,9 +2,7 @@ package com.plewciozaur34.focustoad.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +19,7 @@ import com.plewciozaur34.focustoad.apps.loadInstalledApps
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.settings.Settings
+import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadTab
 import com.plewciozaur34.focustoad.ui.components.ToadTabBar
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
@@ -42,8 +41,6 @@ fun MainScreen(
     tag: TagUiState,
     onRegisterTag: () -> Unit,
     onCancelRegisterTag: () -> Unit,
-    isNight: Boolean,
-    onToggleNight: () -> Unit,
     settings: Settings = Settings(),
     onNightStartChange: (Int) -> Unit = {},
     onNightEndChange: (Int) -> Unit = {},
@@ -94,8 +91,7 @@ fun MainScreen(
         return
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
+    ToadScaffold(
         bottomBar = {
             ToadTabBar(
                 tabs = MainTab.entries.map { ToadTab(it.label, it.icon) },
@@ -114,8 +110,6 @@ fun MainScreen(
                 tag = tag,
                 onRegisterTag = onRegisterTag,
                 onCancelRegisterTag = onCancelRegisterTag,
-                isNight = isNight,
-                onToggleNight = onToggleNight,
                 onChooseApps = { choosingApps = true },
                 missing = missing,
                 onSetUp = onSetUp,
@@ -135,7 +129,7 @@ private fun MainScreenDayPreview() {
         MainScreen(
             nfcApps = emptySet(), onNfcAppChange = { _, _ -> },
             nfcOn = false, onNfcOnChange = {}, tag = TagUiState(),
-            onRegisterTag = {}, onCancelRegisterTag = {}, isNight = false, onToggleNight = {}
+            onRegisterTag = {}, onCancelRegisterTag = {}
         )
     }
 }
@@ -147,7 +141,7 @@ private fun MainScreenNightPreview() {
         MainScreen(
             nfcApps = emptySet(), onNfcAppChange = { _, _ -> },
             nfcOn = true, onNfcOnChange = {}, tag = TagUiState(registered = true),
-            onRegisterTag = {}, onCancelRegisterTag = {}, isNight = true, onToggleNight = {}
+            onRegisterTag = {}, onCancelRegisterTag = {}
         )
     }
 }

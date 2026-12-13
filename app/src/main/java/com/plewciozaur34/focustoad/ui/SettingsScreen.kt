@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import com.plewciozaur34.focustoad.settings.BREAK_CHOICES
 import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadChoiceChips
+import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.components.ToadTimeDialog
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
@@ -46,7 +46,7 @@ fun SettingsScreen(
     // Makes the phone's back gesture return to the tabs instead of closing FocusToad.
     BackHandler(onBack = onBack)
 
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    ToadScaffold { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

@@ -36,9 +36,11 @@ import com.plewciozaur34.focustoad.permissions.isAccessibilityOn
 import com.plewciozaur34.focustoad.permissions.isUsageAccessAllowed
 import com.plewciozaur34.focustoad.permissions.missingSteps
 import com.plewciozaur34.focustoad.permissions.settingsIntent
+import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.settings.SettingsStore
 import com.plewciozaur34.focustoad.ui.MainScreen
 import com.plewciozaur34.focustoad.ui.PermissionWalkthrough
+import com.plewciozaur34.focustoad.ui.rememberIsNight
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -108,9 +110,8 @@ class MainActivity : ComponentActivity() {
                     if (missing.isEmpty()) walkthroughStore.setDone() else steps = missing
                 }
             }
-            // Temporary switch, until day and night follow the times in settings.
-            var isNight by rememberSaveable { mutableStateOf(false) }
-            FocusToadTheme(isNight = isNight) {
+            // The default times are only used for the moment before the saved ones are read.
+            FocusToadTheme(isNight = rememberIsNight(settings ?: Settings())) {
                 // Waiting avoids showing, and then saving over, an empty choice.
                 val apps = nfcApps
                 val done = walkthroughDone
@@ -144,8 +145,6 @@ class MainActivity : ComponentActivity() {
                         ),
                         onRegisterTag = ::startScanning,
                         onCancelRegisterTag = ::stopScanning,
-                        isNight = isNight,
-                        onToggleNight = { isNight = !isNight },
                         settings = saved,
                         onNightStartChange = { minutes ->
                             lifecycleScope.launch { settingsStore.setNightStart(minutes) }

@@ -7,12 +7,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.plewciozaur34.focustoad.settings.SettingsStore
 import com.plewciozaur34.focustoad.ui.BlockedScreen
+import com.plewciozaur34.focustoad.ui.rememberIsNight
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 
 private const val EXTRA_REASON = "reason"
@@ -29,19 +31,23 @@ class BlockedActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         reason = reasonOf(intent)
+        val settingsStore = SettingsStore(this)
         setContent {
-            // Temporary switch, until day and night follow the times in settings.
-            var isNight by rememberSaveable { mutableStateOf(false) }
+            // null until the saved times have been read.
+            val settings by settingsStore.settings.collectAsState(initial = null)
             // Going back would return to the blocked app, so it goes home instead.
             BackHandler { goHome() }
-            FocusToadTheme(isNight = isNight) {
-                BlockedScreen(
-                    reason = reason,
-                    timesReshown = timesReshown,
-                    isNight = isNight,
-                    onToggleNight = { isNight = !isNight },
-                    onGoHome = ::goHome
-                )
+            // Waiting avoids showing a day screen for a moment at night.
+            settings?.let { saved ->
+                val isNight = rememberIsNight(saved)
+                FocusToadTheme(isNight = isNight) {
+                    BlockedScreen(
+                        reason = reason,
+                        timesReshown = timesReshown,
+                        isNight = isNight,
+                        onGoHome = ::goHome
+                    )
+                }
             }
         }
     }

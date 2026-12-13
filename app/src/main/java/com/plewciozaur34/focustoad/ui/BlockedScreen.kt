@@ -23,26 +23,28 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.blocking.BlockReason
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
-import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
+import kotlin.random.Random
 
 /**
  * What you see instead of a blocked app: a full-screen picture with the text in a card on top.
- * A new random message is picked each time [timesReshown] changes, or day turns to night.
+ * A new random message is picked each time [timesReshown] changes. It comes from the day or night
+ * list, whichever fits now.
  */
 @Composable
 fun BlockedScreen(
     reason: BlockReason,
     timesReshown: Int,
     isNight: Boolean,
-    onToggleNight: () -> Unit,
     onGoHome: () -> Unit
 ) {
     val messages = stringArrayResource(
         if (isNight) R.array.blocked_messages_night else R.array.blocked_messages_day
     )
-    // Remembered, so the message doesn't change every time the screen is redrawn.
-    val message = rememberSaveable(timesReshown, isNight) { messages.random() }
+    // A number is remembered, not the message. That way the message stays the same when the screen
+    // is redrawn, and still comes from the right list if night has started or ended meanwhile.
+    val pick = rememberSaveable(timesReshown) { Random.nextInt(Int.MAX_VALUE) }
+    val message = messages[pick % messages.size]
     val picture = if (isNight) R.drawable.blocked_night else R.drawable.blocked_day
     val (why, until) = when (reason) {
         BlockReason.NFC -> R.string.blocked_by_nfc to R.string.blocked_until_nfc
@@ -72,12 +74,6 @@ fun BlockedScreen(
                 Text(stringResource(why), textAlign = TextAlign.Center)
                 Text(stringResource(until), textAlign = TextAlign.Center)
                 ToadButton(stringResource(R.string.go_home), onClick = onGoHome)
-                ToadSecondaryButton(
-                    stringResource(
-                        if (isNight) R.string.temp_show_day else R.string.temp_show_night
-                    ),
-                    onClick = onToggleNight
-                )
             }
         }
     }
@@ -91,7 +87,6 @@ private fun BlockedScreenPreview() {
             reason = BlockReason.NFC,
             timesReshown = 0,
             isNight = false,
-            onToggleNight = {},
             onGoHome = {}
         )
     }

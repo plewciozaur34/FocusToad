@@ -5,7 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -65,6 +67,9 @@ private val NightColorScheme = darkColorScheme(
     outlineVariant = NightOutlineVariant
 )
 
+/** Lets shared components pick the day or night picture. */
+val LocalIsNight = staticCompositionLocalOf { false }
+
 /**
  * The toad theme. [isNight] is decided by the app, not by the phone's dark mode.
  */
@@ -86,10 +91,12 @@ fun FocusToadTheme(
         }
     }
 
-    MaterialTheme(
-        colorScheme = if (isNight) NightColorScheme else DayColorScheme,
-        typography = Typography,
-        shapes = Shapes,
-        content = content
-    )
+    CompositionLocalProvider(LocalIsNight provides isNight) {
+        MaterialTheme(
+            colorScheme = if (isNight) NightColorScheme else DayColorScheme,
+            typography = Typography,
+            shapes = Shapes,
+            content = content
+        )
+    }
 }

@@ -102,8 +102,6 @@ fun NfcScreen(
     tag: TagUiState,
     onRegisterTag: () -> Unit,
     onCancelRegisterTag: () -> Unit,
-    isNight: Boolean,
-    onToggleNight: () -> Unit,
     onChooseApps: () -> Unit,
     missing: List<PermissionStep>,
     onSetUp: (PermissionStep) -> Unit,
@@ -150,10 +148,5 @@ fun NfcScreen(
             }
             ToadButton(stringResource(R.string.choose_apps), onClick = onChooseApps)
         }
-        // Temporary, until day and night follow the times in settings.
-        ToadSecondaryButton(
-            stringResource(if (isNight) R.string.temp_show_day else R.string.temp_show_night),
-            onClick = onToggleNight
-        )
     }
 }

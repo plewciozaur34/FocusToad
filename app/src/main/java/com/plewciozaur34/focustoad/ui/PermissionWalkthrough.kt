@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
+import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 
@@ -49,7 +49,7 @@ fun PermissionWalkthrough(
         if (index > 0) index-- else onFinish()
     }
 
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    ToadScaffold { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

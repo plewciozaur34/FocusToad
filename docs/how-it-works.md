@@ -66,9 +66,9 @@ Opening a blocked app shows a full screen with:
 
 ## Theme
 
-The theme is a swamp-witch toad: mostly purple, with olive green and orange-brown. The colors may still change (issue #2 in [ISSUES.md](../ISSUES.md)).
+The theme is a wizard toad, with colors taken from the app icon: the purple of its hat, the olive of its skin, brown and gold, on sage by day and dark plum by night. The colors may still change (issue #2 in [ISSUES.md](../ISSUES.md)).
 
-- **Day** is light and **night** is dark. You set when night starts and ends in settings; the phone's dark mode is ignored.
+- **Day** is light and **night** is dark. You set when night starts and ends in settings; the phone's dark mode is ignored. Night may run over midnight. If it starts and ends at the same time, it is always day. An open screen changes within a minute of the set time.
 - Each has its own background picture, drawn by you. Buttons and other colors change along with it.
 
 ### Pictures needed

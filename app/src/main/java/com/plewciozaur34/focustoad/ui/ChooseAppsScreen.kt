@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.blocking.canChangeNfcApp
 import com.plewciozaur34.focustoad.ui.components.ToadCheckCard
+import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 
 /**
@@ -38,7 +38,7 @@ fun ChooseAppsScreen(
     // Makes the phone's back gesture return to the tabs instead of closing FocusToad.
     BackHandler(onBack = onBack)
 
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    ToadScaffold { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

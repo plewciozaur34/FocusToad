@@ -146,3 +146,17 @@ Why things are the way they are. Add new entries at the bottom.
 | The emergency break is picked from 5, 10, 15 or 30 minutes, 10 at first | My choice. |
 | The break length is locked while NFC blocking is on, on the screen and when saving | A block's settings can only be made stricter. |
 | The night times can be changed during a block | They only change how things look. |
+
+## 2026-12-13: Day and night switching
+
+| Decision | Reason |
+|---|---|
+| Night starting and ending at the same time means it is always day | My choice (issue #8). It is what the times say: a night of no length. |
+| Open screens check the clock each new minute, and when they come back | Simple, and needs no alarm or background work. |
+
+## 2026-12-13: Colors from the icon
+
+| Decision | Reason |
+|---|---|
+| The app uses the icon's colors, replacing "Swamp witch" | My choice. The old values are kept in issue #2. |
+| The placeholder pictures are redrawn in the same colors | So they don't clash until the real ones are drawn. |
