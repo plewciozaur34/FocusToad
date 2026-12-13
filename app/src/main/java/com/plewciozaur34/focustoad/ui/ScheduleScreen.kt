@@ -11,17 +11,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
+import com.plewciozaur34.focustoad.blocking.isPeriodActive
 import com.plewciozaur34.focustoad.schedule.SchedulePeriod
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.components.ToadSwitch
+import java.time.LocalDateTime
 
 /** The list of schedule periods. [apps] is null while the phone's apps are still loading. */
 @Composable
 fun ScheduleScreen(
     periods: List<SchedulePeriod>,
     apps: List<InstalledApp>?,
+    now: LocalDateTime,
     onAdd: () -> Unit,
     onEdit: (SchedulePeriod) -> Unit,
     onEnabledChange: (id: Int, enabled: Boolean) -> Unit,
@@ -38,6 +41,7 @@ fun ScheduleScreen(
             PeriodCard(
                 period = period,
                 apps = apps,
+                blocking = isPeriodActive(period, now),
                 onEdit = { onEdit(period) },
                 onEnabledChange = { onEnabledChange(period.id, it) }
             )
@@ -50,6 +54,7 @@ fun ScheduleScreen(
 private fun PeriodCard(
     period: SchedulePeriod,
     apps: List<InstalledApp>?,
+    blocking: Boolean,
     onEdit: () -> Unit,
     onEnabledChange: (Boolean) -> Unit
 ) {
@@ -74,7 +79,9 @@ private fun PeriodCard(
             ToadSwitch(
                 checked = period.enabled,
                 onCheckedChange = onEnabledChange,
-                description = stringResource(R.string.schedule_switch, title)
+                description = stringResource(R.string.schedule_switch, title),
+                // Switching a period off would end its block.
+                enabled = !blocking
             )
         }
         if (period.name.isNotEmpty()) Text(days)
@@ -85,6 +92,7 @@ private fun PeriodCard(
             Text(names.ifEmpty { stringResource(R.string.schedule_no_apps) })
         }
         if (!period.enabled) Text(stringResource(R.string.schedule_off))
+        if (blocking) Text(stringResource(R.string.schedule_blocking))
         ToadSecondaryButton(stringResource(R.string.schedule_edit), onClick = onEdit)
     }
 }

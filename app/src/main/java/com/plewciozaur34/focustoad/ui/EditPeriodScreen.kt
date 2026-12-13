@@ -12,6 +12,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,12 +42,14 @@ private const val NAME_LIMIT = 40
 
 /**
  * A full screen for a new or existing schedule period. Changes are kept only when Save is pressed;
- * going back throws them away. [apps] is null while the phone's apps are still loading.
+ * going back throws them away. [apps] is null while the phone's apps are still loading. While
+ * [locked], which is when the period is blocking, only apps can be added to it.
  */
 @Composable
 fun EditPeriodScreen(
     period: SchedulePeriod,
     apps: List<InstalledApp>?,
+    locked: Boolean,
     onChange: (SchedulePeriod) -> Unit,
     onChooseApps: () -> Unit,
     onSave: () -> Unit,
@@ -76,11 +79,13 @@ fun EditPeriodScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.primary
             )
+            if (locked) Text(stringResource(R.string.period_locked))
             ToadCard {
                 ToadTextField(
                     value = period.name,
                     onValueChange = { onChange(period.copy(name = it.take(NAME_LIMIT))) },
-                    label = stringResource(R.string.period_name)
+                    label = stringResource(R.string.period_name),
+                    enabled = !locked
                 )
             }
             ToadCard {
@@ -95,7 +100,8 @@ fun EditPeriodScreen(
                     onToggle = { day ->
                         val days = if (day in period.days) period.days - day else period.days + day
                         onChange(period.copy(days = days))
-                    }
+                    },
+                    enabled = !locked
                 )
             }
             ToadCard {
@@ -103,10 +109,10 @@ fun EditPeriodScreen(
                     text = stringResource(R.string.period_time),
                     style = MaterialTheme.typography.titleMedium
                 )
-                TimeButton(R.string.period_start, period.startMinutes) {
+                TimeButton(R.string.period_start, period.startMinutes, enabled = !locked) {
                     onChange(period.copy(startMinutes = it))
                 }
-                TimeButton(R.string.period_end, period.endMinutes) {
+                TimeButton(R.string.period_end, period.endMinutes, enabled = !locked) {
                     onChange(period.copy(endMinutes = it))
                 }
                 if (period.isOvernight) Text(stringResource(R.string.period_overnight))
@@ -147,7 +153,7 @@ fun EditPeriodScreen(
                 onClick = onSave,
                 enabled = problems.isEmpty()
             )
-            if (!isNew) {
+            if (!isNew && !locked) {
                 ToadSecondaryButton(
                     stringResource(R.string.period_delete),
                     onClick = { confirmingDelete = true }
@@ -156,7 +162,10 @@ fun EditPeriodScreen(
         }
     }
 
-    if (confirmingDelete) {
+    // Or a dialog hidden by the period starting would open again by itself when it ends.
+    LaunchedEffect(locked) { if (locked) confirmingDelete = false }
+
+    if (confirmingDelete && !locked) {
         ToadConfirmDialog(
             title = stringResource(R.string.period_delete_title),
             text = stringResource(R.string.period_delete_text),
@@ -176,8 +185,8 @@ fun EditPeriodScreen(
 private fun EditPeriodScreenPreview() {
     FocusToadTheme {
         EditPeriodScreen(
-            period = SchedulePeriod(), apps = emptyList(), onChange = {}, onChooseApps = {},
-            onSave = {}, onDelete = {}, onBack = {}
+            period = SchedulePeriod(), apps = emptyList(), locked = false, onChange = {},
+            onChooseApps = {}, onSave = {}, onDelete = {}, onBack = {}
         )
     }
 }

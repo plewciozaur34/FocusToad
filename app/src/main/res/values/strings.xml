@@ -57,6 +57,7 @@
     <string name="schedule_times_overnight">%1$s–%2$s (next day)</string>
     <string name="schedule_no_apps">No apps</string>
     <string name="schedule_off">Switched off</string>
+    <string name="schedule_blocking">Blocking now</string>
     <string name="schedule_switch">On or off: %1$s</string>
     <string name="period_new_title">New period</string>
     <string name="period_edit_title">Edit period</string>
@@ -65,6 +66,7 @@
     <string name="period_time">Time</string>
     <string name="period_start">Starts at %1$s</string>
     <string name="period_end">Ends at %1$s</string>
+    <string name="period_locked">This period is blocking now. You can add apps, but not change anything else until it ends.</string>
     <string name="period_overnight">Ends the next day. The chosen days are the days it starts.</string>
     <string name="period_apps">Blocked apps</string>
     <string name="period_problem_days">Choose at least one day.</string>
@@ -90,7 +92,7 @@
     <string name="settings_break_title">Emergency break</string>
     <string name="settings_break_text">How long all blocks pause, once a day.</string>
     <string name="settings_break_choice">%1$d min</string>
-    <string name="settings_break_locked">NFC blocking is on, so this cannot be changed until you tap your tag.</string>
+    <string name="settings_break_locked">A block is active, so this cannot be changed until it ends.</string>
     <string name="settings_lost_title">Lost tag</string>
     <string name="settings_lost_text">A reset turns NFC blocking off 24 hours after you ask for it.</string>
     <string name="settings_lost_request">Request reset</string>
@@ -149,5 +151,14 @@
     </string-array>
     <string name="blocked_by_nfc">Blocked by your NFC tag.</string>
     <string name="blocked_until_nfc">It stays blocked until you tap the tag again.</string>
+    <string name="blocked_by_schedule">Blocked by your schedule.</string>
+    <string name="blocked_by_both">Blocked by your NFC tag and your schedule.</string>
+    <!-- %1$s is one of the three "when" lines below. -->
+    <string name="blocked_until_schedule">It unblocks %1$s.</string>
+    <string name="blocked_until_both">Tap your tag to lift the NFC block. The schedule block ends %1$s.</string>
+    <string name="blocked_until_never">Your periods leave no gap, so it stays blocked.</string>
+    <string name="when_today">at %1$s</string>
+    <string name="when_tomorrow">tomorrow at %1$s</string>
+    <string name="when_day">on %1$s at %2$s</string>
     <string name="go_home">Go to home screen</string>
 </resources>

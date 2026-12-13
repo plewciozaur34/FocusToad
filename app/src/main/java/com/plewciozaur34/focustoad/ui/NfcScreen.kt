@@ -100,6 +100,8 @@ fun NfcScreen(
     apps: List<InstalledApp>?,
     chosen: Set<String>,
     nfcOn: Boolean,
+    // Whether anything is blocked, by the tag or by the schedule.
+    blockActive: Boolean,
     onNfcOnChange: (Boolean) -> Unit,
     tag: TagUiState,
     onRegisterTag: () -> Unit,
@@ -135,7 +137,7 @@ fun NfcScreen(
         }
         BreakCard(
             lastBreak = lastBreak,
-            blockActive = nfcOn,
+            blockActive = blockActive,
             minutes = breakMinutes,
             onStart = onStartBreak,
             onEnd = onEndBreak

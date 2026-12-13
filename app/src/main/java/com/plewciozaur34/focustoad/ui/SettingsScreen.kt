@@ -37,6 +37,7 @@ import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 fun SettingsScreen(
     settings: Settings,
     nfcOn: Boolean,
+    blockActive: Boolean,
     onNightStartChange: (Int) -> Unit,
     onNightEndChange: (Int) -> Unit,
     onBreakMinutesChange: (Int) -> Unit,
@@ -64,7 +65,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.primary
             )
             NightCard(settings, onNightStartChange, onNightEndChange)
-            BreakCard(settings.breakMinutes, nfcOn, onBreakMinutesChange)
+            BreakCard(settings.breakMinutes, blockActive, onBreakMinutesChange)
             LostTagCard(nfcOn, resetRequest, onRequestReset, onCancelReset)
         }
     }
@@ -82,14 +83,14 @@ private fun NightCard(
             style = MaterialTheme.typography.titleMedium
         )
         Text(stringResource(R.string.settings_night_text))
-        TimeButton(R.string.settings_night_start, settings.nightStart, onStartChange)
-        TimeButton(R.string.settings_night_end, settings.nightEnd, onEndChange)
+        TimeButton(R.string.settings_night_start, settings.nightStart, onChange = onStartChange)
+        TimeButton(R.string.settings_night_end, settings.nightEnd, onChange = onEndChange)
     }
 }
 
 @Composable
-private fun BreakCard(minutes: Int, nfcOn: Boolean, onChange: (Int) -> Unit) {
-    val canChange = canChangeBreakLength(nfcOn)
+private fun BreakCard(minutes: Int, blockActive: Boolean, onChange: (Int) -> Unit) {
+    val canChange = canChangeBreakLength(blockActive)
     ToadCard {
         Text(
             text = stringResource(R.string.settings_break_title),
@@ -159,7 +160,7 @@ private fun LostTagCard(
 private fun SettingsScreenPreview() {
     FocusToadTheme {
         SettingsScreen(
-            settings = Settings(), nfcOn = false, onNightStartChange = {},
+            settings = Settings(), nfcOn = false, blockActive = false, onNightStartChange = {},
             onNightEndChange = {}, onBreakMinutesChange = {}, resetRequest = null,
             onRequestReset = {}, onCancelReset = {}, onBack = {}
         )

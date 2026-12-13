@@ -199,3 +199,13 @@ Why things are the way they are. Add new entries at the bottom.
 | While a period is blocking, only apps can be added to it | My choice. Simple and without loopholes. Built with the blocking step. |
 | An edited period is kept only when Save is pressed | A half-made period should not start blocking. |
 | Periods are stored with DataStore, one value for each field | No extra library or database is needed for a few periods. |
+
+## 2026-12-13: Blocking during periods
+
+| Decision | Reason |
+|---|---|
+| When the tag and a period both block an app, the blocked screen names both | My choice. Showing only one would promise that the app unblocks too early. |
+| A blocking period also locks the break length and offers the emergency break | They are meant for any active block, not only NFC. |
+| While a period blocks, its name is locked too | Follows "only apps can be added to it". |
+| The store keeps only added apps when saving a blocking period | It checks together with the write, so a period that started while its editor was open counts. |
+| The service checks every second while any period is switched on | A period then covers an open app as soon as it starts. |

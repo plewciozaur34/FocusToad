@@ -18,6 +18,10 @@ import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.apps.loadInstalledApps
 import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.blocking.ResetRequest
+import com.plewciozaur34.focustoad.blocking.canChangeNfcApp
+import com.plewciozaur34.focustoad.blocking.isBlockActive
+import com.plewciozaur34.focustoad.blocking.isPeriodActive
+import com.plewciozaur34.focustoad.blocking.onlyStricter
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.schedule.SchedulePeriod
@@ -71,6 +75,9 @@ fun MainScreen(
         mutableStateOf<SchedulePeriod?>(null)
     }
     var choosingPeriodApps by rememberSaveable { mutableStateOf(false) }
+    // Periods start and stop blocking as time passes.
+    val now = rememberNow()
+    val blockActive = isBlockActive(nfcOn, periods, now)
     val openSettings = {
         onOpenSettings()
         inSettings = true
@@ -92,20 +99,27 @@ fun MainScreen(
         ChooseAppsScreen(
             apps = installedApps,
             chosen = nfcApps,
-            locked = nfcOn,
+            lockedApps =
+                if (canChangeNfcApp(blocked = false, nfcOn = nfcOn)) emptySet() else nfcApps,
+            lockedText = if (nfcOn) R.string.choose_apps_locked else null,
             onAppChange = onNfcAppChange,
             onBack = { choosingApps = false }
         )
         return
     }
 
-    val period = editing
-    if (period != null) {
+    val draft = editing
+    if (draft != null) {
+        // While the saved period is blocking, anything but added apps is left out of the draft.
+        val saved = periods.find { it.id == draft.id }
+        val blocking = saved != null && isPeriodActive(saved, now)
+        val period = if (saved != null && blocking) onlyStricter(saved, draft) else draft
         if (choosingPeriodApps) {
             ChooseAppsScreen(
                 apps = installedApps,
                 chosen = period.apps,
-                locked = false,
+                lockedApps = if (saved != null && blocking) saved.apps else emptySet(),
+                lockedText = if (blocking) R.string.period_locked else null,
                 onAppChange = { packageName, checked ->
                     // From the latest state, so quick taps don't undo each other.
                     editing = editing?.let {
@@ -118,6 +132,7 @@ fun MainScreen(
             EditPeriodScreen(
                 period = period,
                 apps = installedApps,
+                locked = blocking,
                 onChange = { editing = it },
                 onChooseApps = { choosingPeriodApps = true },
                 onSave = {
@@ -139,6 +154,7 @@ fun MainScreen(
         SettingsScreen(
             settings = settings,
             nfcOn = nfcOn,
+            blockActive = blockActive,
             onNightStartChange = onNightStartChange,
             onNightEndChange = onNightEndChange,
             onBreakMinutesChange = onBreakMinutesChange,
@@ -165,6 +181,7 @@ fun MainScreen(
                 apps = installedApps,
                 chosen = nfcApps,
                 nfcOn = nfcOn,
+                blockActive = blockActive,
                 onNfcOnChange = onNfcOnChange,
                 tag = tag,
                 onRegisterTag = onRegisterTag,
@@ -183,6 +200,7 @@ fun MainScreen(
             MainTab.Schedule -> ScheduleScreen(
                 periods = periods,
                 apps = installedApps,
+                now = now,
                 onAdd = { editing = SchedulePeriod() },
                 onEdit = { editing = it },
                 onEnabledChange = onPeriodEnabledChange,

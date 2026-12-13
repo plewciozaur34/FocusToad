@@ -68,7 +68,7 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 ### #10: The wrong app may be blocked when a break ends
 - **Type:** question
 - **Found:** 2026-12-13
-- **Details:** When a break runs out, FocusToad blocks the app it last saw opening. If the phone does not report going home by gesture, or switching apps from recents, the blocked screen could appear over the home screen, or an open blocked app could stay uncovered. Test both on the phone. If either fails, confirm the current app with usage access when the break ends.
+- **Details:** When a break runs out or a schedule period starts, FocusToad blocks the app it last saw opening. If the phone does not report going home by gesture, or switching apps from recents, the blocked screen could appear over the home screen, or an open blocked app could stay uncovered. Test both on the phone. If either fails, confirm the current app with usage access at that moment.
 
 ## Done
 

@@ -7,7 +7,10 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.plewciozaur34.focustoad.apps.NfcAppsStore
+import com.plewciozaur34.focustoad.schedule.SchedulePeriod
+import com.plewciozaur34.focustoad.schedule.ScheduleStore
 import java.io.IOException
+import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,6 +24,7 @@ import kotlinx.coroutines.runBlocking
 private const val TAG = "AppDetector"
 private const val BREAK_CHECK_MS = 1000L
 private const val RESET_CHECK_MS = 60_000L
+private const val SCHEDULE_CHECK_MS = 1000L
 
 /**
  * Notices which app is on the screen, and covers it with the blocked screen if it is blocked.
@@ -33,7 +37,9 @@ class AppDetectorService : AccessibilityService() {
     private var nfcOn = false
     private var lastBreak: EmergencyBreak? = null
     private var resetRequest: ResetRequest? = null
-    // The app on the screen, so it can be blocked when a break ends while it is open.
+    private var periods: List<SchedulePeriod> = emptyList()
+    // The app on the screen, so it can be blocked when a period starts or a break ends while
+    // it is open.
     private var foregroundPackage: String? = null
     private var lastShownPackage: String? = null
     private var lastShownAtMs = 0L
@@ -42,6 +48,7 @@ class AppDetectorService : AccessibilityService() {
     override fun onServiceConnected() {
         val store = NfcAppsStore(this)
         val breakStore = BreakStore(this)
+        val scheduleStore = ScheduleStore(this)
         // Read once right away, so an app that is already open when the service starts
         // (for example after a restart) is not let through while the list loads.
         try {
@@ -50,9 +57,10 @@ class AppDetectorService : AccessibilityService() {
                 nfcOn = store.isOn.first()
                 lastBreak = breakStore.lastBreak.first()
                 resetRequest = store.resetRequest.first()
+                periods = scheduleStore.periods.first()
             }
         } catch (e: IOException) {
-            Log.w(TAG, "Could not read the NFC settings", e)
+            Log.w(TAG, "Could not read the saved blocks", e)
         }
         // Keeps both up to date while apps are ticked and unticked, and blocking is switched.
         scope.launch {
@@ -67,6 +75,25 @@ class AppDetectorService : AccessibilityService() {
                 store.isOn.collect { nfcOn = it }
             } catch (e: IOException) {
                 Log.w(TAG, "Stopped reading the on/off state", e)
+            }
+        }
+        scope.launch {
+            try {
+                // collectLatest starts the watching over when the periods change.
+                scheduleStore.periods.collectLatest { saved ->
+                    periods = saved
+                    if (saved.none { it.enabled }) return@collectLatest
+                    var before = scheduledApps(saved, LocalDateTime.now())
+                    while (true) {
+                        delay(SCHEDULE_CHECK_MS)
+                        val current = scheduledApps(saved, LocalDateTime.now())
+                        foregroundPackage?.takeIf { hasJustBeenBlocked(it, before, current) }
+                            ?.let(::blockIfNeeded)
+                        before = current
+                    }
+                }
+            } catch (e: IOException) {
+                Log.w(TAG, "Stopped reading the schedule", e)
             }
         }
         scope.launch {
@@ -116,12 +143,16 @@ class AppDetectorService : AccessibilityService() {
     private fun blockIfNeeded(packageName: String) {
         val onBreak = isOnBreak(lastBreak, currentMoment(this))
         val resetDue = resetIsDue(resetRequest)
-        val reason = blockReason(packageName, nfcOn, nfcApps, onBreak, resetDue) ?: return
+        val time = LocalDateTime.now()
+        val reason = blockReason(packageName, nfcOn, nfcApps, periods, time, onBreak, resetDue)
+            ?: return
         val now = SystemClock.elapsedRealtime()
         if (!shouldShowBlockedScreen(packageName, lastShownPackage, lastShownAtMs, now)) return
         lastShownPackage = packageName
         lastShownAtMs = now
-        startActivity(BlockedActivity.intent(this, reason))
+        val until =
+            if (reason == BlockReason.NFC) null else scheduleEnd(packageName, periods, time)
+        startActivity(BlockedActivity.intent(this, reason, until))
     }
 
     private fun resetIsDue(requested: ResetRequest?): Boolean =

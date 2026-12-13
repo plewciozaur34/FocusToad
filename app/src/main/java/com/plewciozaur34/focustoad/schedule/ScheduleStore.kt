@@ -11,7 +11,10 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.plewciozaur34.focustoad.blocking.isPeriodActive
+import com.plewciozaur34.focustoad.blocking.onlyStricter
 import java.time.DayOfWeek
+import java.time.LocalDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -54,12 +57,16 @@ fun Preferences.periods(): List<SchedulePeriod> = periodIds().map { id ->
 }
 
 /**
- * Saves [period], replacing the one with the same id. A new period gets the next free id. A period
- * that has been deleted in the meantime stays deleted.
+ * Saves [draft], replacing the period with the same id. A new period gets the next free id. A period
+ * that has been deleted in the meantime stays deleted. While the saved one is blocking at [now],
+ * only the apps the draft adds are kept.
  */
-fun MutablePreferences.putPeriod(period: SchedulePeriod) {
+fun MutablePreferences.putPeriod(draft: SchedulePeriod, now: LocalDateTime) {
     val ids = periodIds()
-    if (period.id != NEW_PERIOD_ID && period.id !in ids) return
+    if (draft.id != NEW_PERIOD_ID && draft.id !in ids) return
+    val saved = periods().find { it.id == draft.id }
+    val period =
+        if (saved != null && isPeriodActive(saved, now)) onlyStricter(saved, draft) else draft
     val id = if (period.id == NEW_PERIOD_ID) (ids.maxOrNull() ?: NEW_PERIOD_ID) + 1 else period.id
     val keys = PeriodKeys(id)
     this[KEY_IDS] = this[KEY_IDS].orEmpty() + id.toString()
@@ -71,7 +78,9 @@ fun MutablePreferences.putPeriod(period: SchedulePeriod) {
     this[keys.enabled] = period.enabled
 }
 
-fun MutablePreferences.removePeriod(id: Int) {
+/** Removes a period, unless it is blocking at [now]. */
+fun MutablePreferences.removePeriod(id: Int, now: LocalDateTime) {
+    if (periods().any { it.id == id && isPeriodActive(it, now) }) return
     val keys = PeriodKeys(id)
     this[KEY_IDS] = this[KEY_IDS].orEmpty() - id.toString()
     remove(keys.name)
@@ -88,17 +97,17 @@ class ScheduleStore(private val context: Context) {
     val periods: Flow<List<SchedulePeriod>> = context.scheduleDataStore.data.map { it.periods() }
 
     suspend fun save(period: SchedulePeriod) {
-        context.scheduleDataStore.edit { it.putPeriod(period) }
+        context.scheduleDataStore.edit { it.putPeriod(period, LocalDateTime.now()) }
     }
 
     suspend fun delete(id: Int) {
-        context.scheduleDataStore.edit { it.removePeriod(id) }
+        context.scheduleDataStore.edit { it.removePeriod(id, LocalDateTime.now()) }
     }
 
     suspend fun setEnabled(id: Int, enabled: Boolean) {
         context.scheduleDataStore.edit { preferences ->
             val period = preferences.periods().find { it.id == id } ?: return@edit
-            preferences.putPeriod(period.copy(enabled = enabled))
+            preferences.putPeriod(period.copy(enabled = enabled), LocalDateTime.now())
         }
     }
 }

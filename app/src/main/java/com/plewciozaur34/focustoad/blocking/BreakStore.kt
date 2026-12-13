@@ -46,14 +46,14 @@ class BreakStore(private val context: Context) {
 
     /**
      * Starts a break of [minutes]. Does nothing if today's break has been used, or nothing is
-     * blocked. [nfcOn] is read at the moment of saving.
+     * blocked. [blockActive] is read at the moment of saving.
      */
-    suspend fun start(minutes: Int, nfcOn: Flow<Boolean>) {
+    suspend fun start(minutes: Int, blockActive: Flow<Boolean>) {
         context.breakDataStore.edit { preferences ->
             val now = currentMoment(context)
             // Checked here, together with the write, so two quick taps give only one break.
             val status = breakStatus(preferences.lastBreak(), now, ZoneId.systemDefault())
-            if (!canStartBreak(status, blockActive = nfcOn.first())) return@edit
+            if (!canStartBreak(status, blockActive.first())) return@edit
             preferences[KEY_STARTED_AT] = now.wallMs
             preferences[KEY_STARTED_ELAPSED] = now.elapsedMs
             preferences[KEY_BOOT_COUNT] = now.bootCount

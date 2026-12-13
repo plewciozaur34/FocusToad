@@ -33,7 +33,8 @@ While NFC blocking is on, you can tick more apps, but the ticked ones cannot be 
 - It cannot start and end at the same time. It also needs at least one day and one app.
 - Each period has an on/off switch. A period that is off blocks nothing.
 - A period is added, changed or deleted on its own screen. Changes are kept when you press Save; going back throws them away. Deleting asks first.
-- While a period is blocking, you can only add apps to it. Its days and times are locked, and it cannot be switched off or deleted.
+- A period blocks from its start time up to its end time. A blocked app that is already open when it starts is covered.
+- While a period is blocking, you can only add apps to it. Its name, days and times are locked, and it cannot be switched off or deleted. The list says "Blocking now". This also holds during an emergency break.
 
 Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
 
@@ -58,9 +59,11 @@ Opening a blocked app shows a full screen with:
 
 - a full-screen PNG picture built into the app, with a day version and a night version (the same pictures for every type of block), with the text written on top,
 - a message picked at random from a short list, with one list for day and one for night, for example "Ribbit. Back to work.",
-- why the app is blocked (NFC, schedule or daily limit),
-- when it unblocks,
+- why the app is blocked (NFC, schedule or daily limit). If the NFC tag and a period both block it, it names both,
+- when it unblocks. For a schedule, periods that overlap or follow straight on from each other count as one. If they leave no gap for over a week, it says the app stays blocked,
 - a button to go to the home screen.
+
+If the screen is still open when the period ends, it closes. If the NFC tag blocks the app too, it changes to the NFC block.
 
 ### Permission walkthrough
 

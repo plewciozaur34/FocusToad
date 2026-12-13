@@ -16,13 +16,15 @@ fun <T> ToadToggleChips(
     selected: Set<T>,
     label: @Composable (T) -> String,
     onToggle: (T) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         choices.forEach { choice ->
             FilterChip(
                 selected = choice in selected,
                 onClick = { onToggle(choice) },
+                enabled = enabled,
                 label = { Text(label(choice)) },
                 shape = MaterialTheme.shapes.medium
             )

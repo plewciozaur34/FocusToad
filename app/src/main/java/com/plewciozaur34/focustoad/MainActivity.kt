@@ -30,6 +30,7 @@ import com.plewciozaur34.focustoad.apps.NfcAppsStore
 import com.plewciozaur34.focustoad.blocking.BreakStore
 import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.blocking.ResetRequest
+import com.plewciozaur34.focustoad.blocking.isBlockActive
 import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
@@ -49,9 +50,11 @@ import com.plewciozaur34.focustoad.ui.PermissionWalkthrough
 import com.plewciozaur34.focustoad.ui.rememberIsNight
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val HOLD_LIMIT_MS = 15_000L
@@ -109,6 +112,10 @@ class MainActivity : ComponentActivity() {
         val breakStore = BreakStore(this)
         val scheduleStore = ScheduleStore(this)
         val savedBreaks = breakStore.lastBreak.map(::SavedBreak)
+        // Read at the moment of saving, so a block that has just started counts.
+        val blockActive = combine(nfcAppsStore.isOn, scheduleStore.periods) { nfcOn, periods ->
+            isBlockActive(nfcOn, periods, LocalDateTime.now())
+        }
         refreshPermissions()
         // Also here, so a due reset shows at once, even with the accessibility service off.
         lifecycleScope.launch {
@@ -178,7 +185,7 @@ class MainActivity : ComponentActivity() {
                         lastBreak = breaks.last,
                         onStartBreak = {
                             lifecycleScope.launch {
-                                breakStore.start(saved.breakMinutes, nfcAppsStore.isOn)
+                                breakStore.start(saved.breakMinutes, blockActive)
                             }
                         },
                         onEndBreak = { lifecycleScope.launch { breakStore.end() } },
@@ -194,7 +201,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onBreakMinutesChange = { minutes ->
                             lifecycleScope.launch {
-                                settingsStore.setBreakMinutes(minutes, nfcAppsStore.isOn)
+                                settingsStore.setBreakMinutes(minutes, blockActive)
                             }
                         },
                         onOpenSettings = ::stopScanning,

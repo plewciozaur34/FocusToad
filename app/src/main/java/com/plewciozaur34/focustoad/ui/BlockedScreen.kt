@@ -24,6 +24,8 @@ import com.plewciozaur34.focustoad.blocking.BlockReason
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
+import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.random.Random
 
 /**
@@ -34,6 +36,8 @@ import kotlin.random.Random
 @Composable
 fun BlockedScreen(
     reason: BlockReason,
+    until: LocalDateTime?,
+    now: LocalDateTime,
     timesReshown: Int,
     isNight: Boolean,
     onGoHome: () -> Unit
@@ -46,8 +50,10 @@ fun BlockedScreen(
     val pick = rememberSaveable(timesReshown) { Random.nextInt(Int.MAX_VALUE) }
     val message = messages[pick % messages.size]
     val picture = if (isNight) R.drawable.blocked_night else R.drawable.blocked_day
-    val (why, until) = when (reason) {
-        BlockReason.NFC -> R.string.blocked_by_nfc to R.string.blocked_until_nfc
+    val why = when (reason) {
+        BlockReason.NFC -> R.string.blocked_by_nfc
+        BlockReason.SCHEDULE -> R.string.blocked_by_schedule
+        BlockReason.NFC_AND_SCHEDULE -> R.string.blocked_by_both
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -72,10 +78,31 @@ fun BlockedScreen(
                     textAlign = TextAlign.Center
                 )
                 Text(stringResource(why), textAlign = TextAlign.Center)
-                Text(stringResource(until), textAlign = TextAlign.Center)
+                Text(untilText(reason, until, now.toLocalDate()), textAlign = TextAlign.Center)
                 ToadButton(stringResource(R.string.go_home), onClick = onGoHome)
             }
         }
+    }
+}
+
+/** When the app can be used again. */
+@Composable
+private fun untilText(reason: BlockReason, until: LocalDateTime?, today: LocalDate): String = when {
+    reason == BlockReason.NFC -> stringResource(R.string.blocked_until_nfc)
+    until == null -> stringResource(R.string.blocked_until_never)
+    reason == BlockReason.SCHEDULE ->
+        stringResource(R.string.blocked_until_schedule, whenText(until, today))
+    else -> stringResource(R.string.blocked_until_both, whenText(until, today))
+}
+
+/** For example "at 17:00", "tomorrow at 07:00" or "on Fri at 07:00". */
+@Composable
+private fun whenText(end: LocalDateTime, today: LocalDate): String {
+    val time = timeText(end.toLocalTime())
+    return when (end.toLocalDate()) {
+        today -> stringResource(R.string.when_today, time)
+        today.plusDays(1) -> stringResource(R.string.when_tomorrow, time)
+        else -> stringResource(R.string.when_day, dayName(end.dayOfWeek), time)
     }
 }
 
@@ -85,6 +112,8 @@ private fun BlockedScreenPreview() {
     FocusToadTheme {
         BlockedScreen(
             reason = BlockReason.NFC,
+            until = null,
+            now = LocalDateTime.now(),
             timesReshown = 0,
             isNight = false,
             onGoHome = {}

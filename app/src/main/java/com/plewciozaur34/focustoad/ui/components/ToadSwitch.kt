@@ -12,11 +12,13 @@ fun ToadSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     description: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier.semantics { contentDescription = description }
+        modifier = modifier.semantics { contentDescription = description },
+        enabled = enabled
     )
 }

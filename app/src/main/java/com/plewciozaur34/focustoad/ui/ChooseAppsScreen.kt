@@ -1,6 +1,7 @@
 package com.plewciozaur34.focustoad.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,21 +19,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
-import com.plewciozaur34.focustoad.blocking.canChangeNfcApp
+import com.plewciozaur34.focustoad.blocking.canToggleApp
 import com.plewciozaur34.focustoad.ui.components.ToadCheckCard
 import com.plewciozaur34.focustoad.ui.components.ToadScaffold
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 
 /**
  * A full-screen list of the apps on the phone, where you tick the ones to block.
- * [apps] is null while the list is still loading. While [locked], which is when NFC blocking is on,
- * ticked apps cannot be unticked.
+ * [apps] is null while the list is still loading. Apps in [lockedApps] cannot be unticked, because
+ * they are being blocked, and [lockedText] says why.
  */
 @Composable
 fun ChooseAppsScreen(
     apps: List<InstalledApp>?,
     chosen: Set<String>,
-    locked: Boolean,
+    lockedApps: Set<String> = emptySet(),
+    @StringRes lockedText: Int? = null,
     onAppChange: (packageName: String, checked: Boolean) -> Unit,
     onBack: () -> Unit
 ) {
@@ -57,7 +59,7 @@ fun ChooseAppsScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.primary
             )
-            if (locked) Text(stringResource(R.string.choose_apps_locked))
+            lockedText?.let { Text(stringResource(it)) }
 
             if (apps == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
@@ -72,7 +74,7 @@ fun ChooseAppsScreen(
                         ToadCheckCard(
                             checked = checked,
                             onCheckedChange = { onAppChange(app.packageName, it) },
-                            enabled = canChangeNfcApp(blocked = !checked, nfcOn = locked)
+                            enabled = canToggleApp(app.packageName, checked, lockedApps)
                         ) {
                             AppLabel(app)
                         }

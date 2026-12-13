@@ -1,7 +1,10 @@
 package com.plewciozaur34.focustoad.blocking
 
-/** Which rule is blocking an app. Schedules and daily limits will be added here. */
-enum class BlockReason { NFC }
+import com.plewciozaur34.focustoad.schedule.SchedulePeriod
+import java.time.LocalDateTime
+
+/** Which rules are blocking an app. Daily limits will be added here. */
+enum class BlockReason { NFC, SCHEDULE, NFC_AND_SCHEDULE }
 
 /**
  * The one place that decides whether an app is blocked. Returns why [packageName] is blocked
@@ -12,10 +15,21 @@ fun blockReason(
     packageName: String,
     nfcOn: Boolean,
     nfcApps: Set<String>,
+    periods: List<SchedulePeriod>,
+    now: LocalDateTime,
     onBreak: Boolean,
     resetDue: Boolean
-): BlockReason? =
-    if (!onBreak && nfcOn && !resetDue && packageName in nfcApps) BlockReason.NFC else null
+): BlockReason? {
+    if (onBreak) return null
+    val byNfc = nfcOn && !resetDue && packageName in nfcApps
+    val bySchedule = packageName in scheduledApps(periods, now)
+    return when {
+        byNfc && bySchedule -> BlockReason.NFC_AND_SCHEDULE
+        byNfc -> BlockReason.NFC
+        bySchedule -> BlockReason.SCHEDULE
+        else -> null
+    }
+}
 
 /**
  * Whether an app may be ticked ([blocked] is true) or unticked on the NFC list. While NFC blocking
@@ -23,8 +37,15 @@ fun blockReason(
  */
 fun canChangeNfcApp(blocked: Boolean, nfcOn: Boolean): Boolean = blocked || !nfcOn
 
+/**
+ * Whether an app's box in an app list can be tapped. Apps in [lockedApps] are being blocked, so
+ * they can be ticked but not unticked.
+ */
+fun canToggleApp(packageName: String, checked: Boolean, lockedApps: Set<String>): Boolean =
+    !checked || packageName !in lockedApps
+
 /** The emergency break length cannot be changed while a block is active. */
-fun canChangeBreakLength(nfcOn: Boolean): Boolean = !nfcOn
+fun canChangeBreakLength(blockActive: Boolean): Boolean = !blockActive
 
 /** Events closer together than this, for the same app, count as one block. */
 const val REPEAT_WINDOW_MS = 1000L

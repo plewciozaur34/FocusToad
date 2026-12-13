@@ -39,10 +39,10 @@ class SettingsStore(private val context: Context) {
         context.settingsDataStore.edit { preferences -> preferences[KEY_NIGHT_END] = minutes }
     }
 
-    /** Does nothing while blocking is on. [nfcOn] is read at the moment of saving. */
-    suspend fun setBreakMinutes(minutes: Int, nfcOn: Flow<Boolean>) {
+    /** Does nothing while a block is active. [blockActive] is read at the moment of saving. */
+    suspend fun setBreakMinutes(minutes: Int, blockActive: Flow<Boolean>) {
         context.settingsDataStore.edit { preferences ->
-            if (!canChangeBreakLength(nfcOn = nfcOn.first())) return@edit
+            if (!canChangeBreakLength(blockActive.first())) return@edit
             preferences[KEY_BREAK_MINUTES] = minutes
         }
     }
