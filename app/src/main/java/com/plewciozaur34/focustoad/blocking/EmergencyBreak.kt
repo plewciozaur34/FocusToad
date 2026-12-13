@@ -30,11 +30,18 @@ fun isOnBreak(lastBreak: EmergencyBreak?, now: Moment): Boolean =
         now.bootCount == lastBreak.start.bootCount &&
         now.elapsedMs - lastBreak.start.elapsedMs in 0 until lastBreak.durationMs
 
+/** How long the break still pauses the blocks, or 0 if it is not running. */
+fun breakLeftMs(lastBreak: EmergencyBreak?, now: Moment): Long =
+    if (lastBreak != null && isOnBreak(lastBreak, now)) {
+        lastBreak.durationMs - (now.elapsedMs - lastBreak.start.elapsedMs)
+    } else {
+        0
+    }
+
 /** One break a day: after it, the next one is available from midnight in [zone]. */
 fun breakStatus(lastBreak: EmergencyBreak?, now: Moment, zone: ZoneId): BreakStatus = when {
     lastBreak == null -> BreakStatus.Available
-    isOnBreak(lastBreak, now) ->
-        BreakStatus.Running(lastBreak.durationMs - (now.elapsedMs - lastBreak.start.elapsedMs))
+    isOnBreak(lastBreak, now) -> BreakStatus.Running(breakLeftMs(lastBreak, now))
     dayOf(lastBreak.start.wallMs, zone) < dayOf(now.wallMs, zone) -> BreakStatus.Available
     else -> BreakStatus.Used
 }

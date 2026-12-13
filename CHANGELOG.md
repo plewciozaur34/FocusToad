@@ -26,3 +26,4 @@ What changed in each version of FocusToad.
 - Added the lost-tag reset in settings: ask for it and NFC blocking turns off 24 hours later. Tapping your tag or pressing cancel stops it.
 - Added schedule periods on the Schedule tab: each has weekdays, a start and end time, apps, an optional name and an on/off switch. You can edit and delete them. They do not block anything yet.
 - Schedule periods now block their apps, also overnight. An open app is covered when a period starts. While a period is blocking you can only add apps to it, the emergency break works on it, and the break length is locked. A blocked screen left open closes when the period ends.
+- A notification now warns you 5 minutes before a schedule period starts blocking.

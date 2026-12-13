@@ -128,6 +128,16 @@ A cozy, pixel-game style is planned for later. To make that a swap and not a rew
 
 A notification appears 5 minutes before a daily limit runs out or a scheduled block starts.
 
+For a period:
+
+- It names the start time and the apps that are about to be blocked. Tapping it opens FocusToad. It goes away when the block starts, or if the accessibility service is switched off.
+- A period saved or switched on less than 5 minutes before its start warns straight away.
+- Periods starting at the same time share one notification.
+- Apps that would be blocked anyway, by the NFC tag or by a period running up to the start, are left out. If none are left, there is no warning.
+- There is no warning for a start that an emergency break covers.
+- If the phone is asleep 5 minutes before, the warning appears when you wake it, as long as the period has not started.
+- It needs the accessibility service and notifications switched on.
+
 ## Under the hood
 
 ```

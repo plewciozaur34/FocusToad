@@ -35,7 +35,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 ## 5. Schedules
 - [x] Create, edit and delete time periods with weekdays and apps
 - [x] Block during periods, including overnight ones
-- [ ] Warning 5 minutes before a period starts
+- [x] Warning 5 minutes before a period starts
 
 ## 6. Daily limits
 - [ ] Create limits for one app or a group

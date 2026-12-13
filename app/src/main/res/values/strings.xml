@@ -78,6 +78,10 @@
     <string name="period_delete_text">It cannot be brought back.</string>
     <string name="period_delete_yes">Delete</string>
     <string name="period_delete_no">Keep it</string>
+    <!-- The notification 5 minutes before a block starts. -->
+    <string name="warning_channel">5-minute warnings</string>
+    <string name="warning_title">Blocking starts at %1$s</string>
+    <string name="warning_text">%1$s will be blocked.</string>
     <string name="limit_empty">Your daily limits will show up here.</string>
 
     <string name="choose_apps">Choose apps</string>

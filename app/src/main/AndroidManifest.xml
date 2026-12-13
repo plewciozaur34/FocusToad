@@ -7,7 +7,7 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- For the 5-minute warnings. Nothing uses it yet. -->
+    <!-- For the 5-minute warnings. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- To read and write the NFC tag. The app still installs on a phone without NFC. -->

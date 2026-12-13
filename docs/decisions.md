@@ -209,3 +209,11 @@ Why things are the way they are. Add new entries at the bottom.
 | While a period blocks, its name is locked too | Follows "only apps can be added to it". |
 | The store keeps only added apps when saving a blocking period | It checks together with the write, so a period that started while its editor was open counts. |
 | The service checks every second while any period is switched on | A period then covers an open app as soon as it starts. |
+
+## 2026-12-13: Warning before a period
+
+| Decision | Reason |
+|---|---|
+| The accessibility service shows it, without an alarm, so a sleeping phone shows it when woken | My choice. Simpler, and needs no new permission. |
+| No warning for apps that are blocked anyway | My choice. A warning is only useful when something is about to change. |
+| No warning for a start covered by an emergency break | Nothing is blocked at that time. |

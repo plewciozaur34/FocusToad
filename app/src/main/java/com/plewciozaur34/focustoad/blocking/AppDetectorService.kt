@@ -43,6 +43,7 @@ class AppDetectorService : AccessibilityService() {
     private var foregroundPackage: String? = null
     private var lastShownPackage: String? = null
     private var lastShownAtMs = 0L
+    private val warnings by lazy { WarningNotifier(this) }
 
     /** Called once Android has started the service. */
     override fun onServiceConnected() {
@@ -82,6 +83,8 @@ class AppDetectorService : AccessibilityService() {
                 // collectLatest starts the watching over when the periods change.
                 scheduleStore.periods.collectLatest { saved ->
                     periods = saved
+                    // Also here, to take away the warning for a period just switched off.
+                    updateWarnings()
                     if (saved.none { it.enabled }) return@collectLatest
                     var before = scheduledApps(saved, LocalDateTime.now())
                     while (true) {
@@ -90,6 +93,7 @@ class AppDetectorService : AccessibilityService() {
                         foregroundPackage?.takeIf { hasJustBeenBlocked(it, before, current) }
                             ?.let(::blockIfNeeded)
                         before = current
+                        updateWarnings()
                     }
                 }
             } catch (e: IOException) {
@@ -155,6 +159,19 @@ class AppDetectorService : AccessibilityService() {
         startActivity(BlockedActivity.intent(this, reason, until))
     }
 
+    /** Warns about the periods that are about to start. */
+    private fun updateWarnings() {
+        warnings.update(
+            upcomingBlocks(
+                periods,
+                LocalDateTime.now(),
+                nfcOn = nfcOn && !resetIsDue(resetRequest),
+                nfcApps = nfcApps,
+                breakLeftMs = breakLeftMs(lastBreak, currentMoment(this))
+            )
+        )
+    }
+
     private fun resetIsDue(requested: ResetRequest?): Boolean =
         isResetDue(requested, currentMoment(this), isClockAutomatic(this))
 
@@ -175,6 +192,8 @@ class AppDetectorService : AccessibilityService() {
 
     override fun onDestroy() {
         scope.cancel()
+        // Switched off, the service blocks nothing, so a warning would be wrong.
+        warnings.update(emptyList())
         super.onDestroy()
     }
 }
