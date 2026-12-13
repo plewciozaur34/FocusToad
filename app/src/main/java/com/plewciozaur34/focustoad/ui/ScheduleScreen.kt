@@ -8,8 +8,8 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 
 @Composable
-fun ScheduleScreen(modifier: Modifier = Modifier) {
-    TabScreen(R.string.tab_schedule, modifier) {
+fun ScheduleScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+    TabScreen(R.string.tab_schedule, onOpenSettings, modifier) {
         ToadCard {
             Text(stringResource(R.string.schedule_empty))
         }

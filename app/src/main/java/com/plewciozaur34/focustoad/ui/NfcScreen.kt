@@ -107,9 +107,10 @@ fun NfcScreen(
     onChooseApps: () -> Unit,
     missing: List<PermissionStep>,
     onSetUp: (PermissionStep) -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    TabScreen(R.string.tab_nfc, modifier) {
+    TabScreen(R.string.tab_nfc, onOpenSettings, modifier) {
         if (missing.isNotEmpty()) MissingPermissionsCard(missing, onSetUp)
         ToadCard {
             Text(

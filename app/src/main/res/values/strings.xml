@@ -37,6 +37,22 @@
     <string name="back">Back</string>
     <string name="choose_apps_locked">NFC blocking is on. You can add apps, but not remove them until you tap your tag.</string>
 
+    <string name="settings">Settings</string>
+    <string name="settings_night_title">Night</string>
+    <string name="settings_night_text">When the night look starts and ends.</string>
+    <string name="settings_night_start">Starts at %1$s</string>
+    <string name="settings_night_end">Ends at %1$s</string>
+    <string name="settings_break_title">Emergency break</string>
+    <string name="settings_break_text">How long all blocks pause, once a day.</string>
+    <string name="settings_break_choice">%1$d min</string>
+    <string name="settings_break_locked">NFC blocking is on, so this cannot be changed until you tap your tag.</string>
+    <string name="settings_lost_title">Lost tag</string>
+    <string name="settings_lost_text">A reset turns NFC blocking off 24 hours after you ask for it.</string>
+    <string name="settings_lost_request">Request reset</string>
+    <string name="settings_not_yet">Not available yet.</string>
+    <string name="time_ok">OK</string>
+    <string name="time_cancel">Cancel</string>
+
     <!-- The walkthrough for permissions, and the card on the NFC tab. -->
     <string name="walkthrough_progress">Step %1$d of %2$d</string>
     <string name="walkthrough_granted">Done, this one is on.</string>

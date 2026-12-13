@@ -8,8 +8,8 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 
 @Composable
-fun LimitScreen(modifier: Modifier = Modifier) {
-    TabScreen(R.string.tab_limit, modifier) {
+fun LimitScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+    TabScreen(R.string.tab_limit, onOpenSettings, modifier) {
         ToadCard {
             Text(stringResource(R.string.limit_empty))
         }

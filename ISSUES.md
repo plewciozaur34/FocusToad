@@ -58,6 +58,11 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-11
 - **Details:** Registering saves the tag's serial number, and tapping must match it. Some tags and phone modes report a random number on each tap, and those would never match. NTAG215 is fine. Test the tap-to-toggle step with any other tag you want to use.
 
+### #8: What if night starts and ends at the same time?
+- **Type:** question
+- **Found:** 2026-12-13
+- **Details:** The settings screen allows the same start and end time. Decide what it means (no night, or always night) when building the day/night switching.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git

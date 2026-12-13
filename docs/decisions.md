@@ -136,3 +136,13 @@ Why things are the way they are. Add new entries at the bottom.
 | While NFC blocking is on, the checkboxes of ticked apps are greyed out in the app list, with a line saying why | It is clear before tapping that they cannot be removed. |
 | An app ticked during a block cannot be unticked until the block ends | It is blocked from that moment, so removing it would loosen the block. |
 | The store also refuses to remove an app while blocking is on | It checks together with the write, so a tag tapped while the list is open counts straight away. |
+
+## 2026-12-13: Settings screen
+
+| Decision | Reason |
+|---|---|
+| It shows all three settings now, with the lost-tag reset button greyed out until that item is built | My choice. The whole screen is there from the start. |
+| Night is 21:00 to 07:00 until changed | My choice. |
+| The emergency break is picked from 5, 10, 15 or 30 minutes, 10 at first | My choice. |
+| The break length is locked while NFC blocking is on, on the screen and when saving | A block's settings can only be made stricter. |
+| The night times can be changed during a block | They only change how things look. |

@@ -42,9 +42,11 @@ Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
 
 ### Settings
 
-- Length of the emergency break.
+- When night starts and ends. 21:00 and 07:00 until you change them; picked on a clock.
+- Length of the emergency break: 5, 10, 15 or 30 minutes, 10 until you change it. It cannot be changed while a block is active.
 - Lost-tag reset.
-- When night starts and ends.
+
+Changes are saved straight away.
 
 ### Blocked screen
 

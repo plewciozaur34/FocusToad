@@ -36,6 +36,7 @@ import com.plewciozaur34.focustoad.permissions.isAccessibilityOn
 import com.plewciozaur34.focustoad.permissions.isUsageAccessAllowed
 import com.plewciozaur34.focustoad.permissions.missingSteps
 import com.plewciozaur34.focustoad.permissions.settingsIntent
+import com.plewciozaur34.focustoad.settings.SettingsStore
 import com.plewciozaur34.focustoad.ui.MainScreen
 import com.plewciozaur34.focustoad.ui.PermissionWalkthrough
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
@@ -90,6 +91,7 @@ class MainActivity : ComponentActivity() {
         nfcAppsStore = NfcAppsStore(this)
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         val walkthroughStore = WalkthroughStore(this)
+        val settingsStore = SettingsStore(this)
         refreshPermissions()
         setContent {
             // null until the saved choice has been read.
@@ -97,6 +99,7 @@ class MainActivity : ComponentActivity() {
             val nfcOn by nfcAppsStore.isOn.collectAsState(initial = false)
             val tag by nfcAppsStore.tag.collectAsState(initial = null)
             val walkthroughDone by walkthroughStore.isDone.collectAsState(initial = null)
+            val settings by settingsStore.settings.collectAsState(initial = null)
             // The steps the walkthrough is showing. Empty while it is closed.
             var steps by rememberSaveable { mutableStateOf(emptyList<PermissionStep>()) }
             // Opens the walkthrough by itself the first time.
@@ -111,6 +114,7 @@ class MainActivity : ComponentActivity() {
                 // Waiting avoids showing, and then saving over, an empty choice.
                 val apps = nfcApps
                 val done = walkthroughDone
+                val saved = settings
                 if (steps.isNotEmpty()) {
                     PermissionWalkthrough(
                         steps = steps,
@@ -122,7 +126,9 @@ class MainActivity : ComponentActivity() {
                             lifecycleScope.launch { walkthroughStore.setDone() }
                         }
                     )
-                } else if (apps != null && done != null && (done || missing.isEmpty())) {
+                } else if (apps != null && saved != null && done != null &&
+                    (done || missing.isEmpty())
+                ) {
                     MainScreen(
                         nfcApps = apps,
                         onNfcAppChange = { packageName, blocked ->
@@ -140,6 +146,19 @@ class MainActivity : ComponentActivity() {
                         onCancelRegisterTag = ::stopScanning,
                         isNight = isNight,
                         onToggleNight = { isNight = !isNight },
+                        settings = saved,
+                        onNightStartChange = { minutes ->
+                            lifecycleScope.launch { settingsStore.setNightStart(minutes) }
+                        },
+                        onNightEndChange = { minutes ->
+                            lifecycleScope.launch { settingsStore.setNightEnd(minutes) }
+                        },
+                        onBreakMinutesChange = { minutes ->
+                            lifecycleScope.launch {
+                                settingsStore.setBreakMinutes(minutes, nfcAppsStore.isOn)
+                            }
+                        },
+                        onOpenSettings = ::stopScanning,
                         missing = missing,
                         onSetUp = { step ->
                             // Or a tag could be registered with the NFC tab out of sight.

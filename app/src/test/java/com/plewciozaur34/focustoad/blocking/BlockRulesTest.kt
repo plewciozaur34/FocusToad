@@ -46,6 +46,12 @@ class BlockRulesTest {
     }
 
     @Test
+    fun breakLengthCanOnlyBeChangedWhileNfcIsOff() {
+        assertFalse(canChangeBreakLength(nfcOn = true))
+        assertTrue(canChangeBreakLength(nfcOn = false))
+    }
+
+    @Test
     fun sameAppRightAfterIsNotShownAgain() {
         assertFalse(shouldShowBlockedScreen("a", lastShownPackage = "a", lastShownAtMs = 5000, nowMs = 5400))
     }

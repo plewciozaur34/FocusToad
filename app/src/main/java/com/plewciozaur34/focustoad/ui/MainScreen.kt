@@ -20,6 +20,7 @@ import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.apps.loadInstalledApps
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.permissions.PermissionStep
+import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.ui.components.ToadTab
 import com.plewciozaur34.focustoad.ui.components.ToadTabBar
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
@@ -43,11 +44,22 @@ fun MainScreen(
     onCancelRegisterTag: () -> Unit,
     isNight: Boolean,
     onToggleNight: () -> Unit,
+    settings: Settings = Settings(),
+    onNightStartChange: (Int) -> Unit = {},
+    onNightEndChange: (Int) -> Unit = {},
+    onBreakMinutesChange: (Int) -> Unit = {},
+    // Called when the settings screen is opened.
+    onOpenSettings: () -> Unit = {},
     missing: List<PermissionStep> = emptyList(),
     onSetUp: (PermissionStep) -> Unit = {}
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(MainTab.Nfc) }
     var choosingApps by rememberSaveable { mutableStateOf(false) }
+    var inSettings by rememberSaveable { mutableStateOf(false) }
+    val openSettings = {
+        onOpenSettings()
+        inSettings = true
+    }
 
     val context = LocalContext.current
     // Previews in Android Studio have no phone to ask for its apps.
@@ -66,6 +78,18 @@ fun MainScreen(
             nfcOn = nfcOn,
             onAppChange = onNfcAppChange,
             onBack = { choosingApps = false }
+        )
+        return
+    }
+
+    if (inSettings) {
+        SettingsScreen(
+            settings = settings,
+            nfcOn = nfcOn,
+            onNightStartChange = onNightStartChange,
+            onNightEndChange = onNightEndChange,
+            onBreakMinutesChange = onBreakMinutesChange,
+            onBack = { inSettings = false }
         )
         return
     }
@@ -95,10 +119,11 @@ fun MainScreen(
                 onChooseApps = { choosingApps = true },
                 missing = missing,
                 onSetUp = onSetUp,
+                onOpenSettings = openSettings,
                 modifier = modifier
             )
-            MainTab.Schedule -> ScheduleScreen(modifier)
-            MainTab.Limit -> LimitScreen(modifier)
+            MainTab.Schedule -> ScheduleScreen(openSettings, modifier)
+            MainTab.Limit -> LimitScreen(openSettings, modifier)
         }
     }
 }

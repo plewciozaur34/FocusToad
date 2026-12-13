@@ -27,7 +27,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Walkthrough for granting permissions
 - [x] Blocking survives a phone restart
 - [x] Only allow stricter edits while a block is active
-- [ ] Settings screen
+- [x] Settings screen
 - [ ] Day/night switching at times set in settings, with placeholder backgrounds
 - [ ] Emergency break, once a day
 - [ ] Lost-tag reset after 24 hours

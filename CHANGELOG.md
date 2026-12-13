@@ -18,3 +18,4 @@ What changed in each version of FocusToad.
 - The app icon is now the wizard toad, with a matching one-colour version for themed icons.
 - Added a walkthrough that opens on the first launch and helps you turn on the accessibility service, usage access, notifications and NFC. Anything skipped or turned off later shows in a card on the NFC tab.
 - While NFC blocking is on, you can add apps to block but not remove them.
+- Added a settings screen behind a gear icon on each tab, with the night start and end times and the emergency break length. They are saved but do nothing yet. The break length is locked while NFC blocking is on. The lost-tag reset button is not available yet.

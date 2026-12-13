@@ -16,6 +16,9 @@ fun blockReason(packageName: String, nfcOn: Boolean, nfcApps: Set<String>): Bloc
  */
 fun canChangeNfcApp(blocked: Boolean, nfcOn: Boolean): Boolean = blocked || !nfcOn
 
+/** The emergency break length cannot be changed while a block is active. */
+fun canChangeBreakLength(nfcOn: Boolean): Boolean = !nfcOn
+
 /** Events closer together than this, for the same app, count as one block. */
 const val REPEAT_WINDOW_MS = 1000L
 
