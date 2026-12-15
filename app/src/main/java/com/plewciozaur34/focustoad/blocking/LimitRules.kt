@@ -31,6 +31,10 @@ fun limitedApps(
 ): Set<String> =
     limits.filter { isLimitReached(it, usedMsByApp, day) }.flatMap { it.apps }.toSet()
 
+/** How long [limit]'s apps can still be used today, together. Zero or less once it has run out. */
+fun limitLeftMs(limit: DailyLimit, usedMsByApp: Map<String, Long>): Long =
+    limit.minutes * MS_PER_MINUTE - usedMs(limit, usedMsByApp)
+
 /**
  * How long [packageName] can still be used on [day], in milliseconds: the least time left of the
  * limits it is in. Zero or less once one has run out. Null if no limit counts for it on [day].
@@ -42,7 +46,7 @@ fun limitTimeLeftMs(
     day: DayOfWeek
 ): Long? = limits
     .filter { limitAppliesOn(it, day) && packageName in it.apps }
-    .minOfOrNull { it.minutes * MS_PER_MINUTE - usedMs(it, usedMsByApp) }
+    .minOfOrNull { limitLeftMs(it, usedMsByApp) }
 
 /**
  * What [draft], an edited copy of [saved], may be saved as while [saved] is locked because its time

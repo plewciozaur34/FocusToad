@@ -148,6 +148,14 @@ For a period:
 - If the phone is asleep 5 minutes before, the warning appears when you wake it, as long as the period has not started.
 - It needs the accessibility service and notifications switched on.
 
+For a daily limit:
+
+- Its time only runs down while one of its apps is open, so it warns while one of them is open and 5 minutes or less are left. Opening one with less than 5 minutes left, or lowering the time below that, warns straight away.
+- The title gives the limit's name, or its apps if it has none, and the minutes left at that moment, for example "Social: 5 min left today". The text names the apps that will be blocked until midnight. Tapping it opens FocusToad.
+- Each limit warns once a day. The warning stays after you leave the app, until you swipe it away, the limit runs out, its time is raised above 5 minutes left, it is switched off or deleted, or midnight.
+- It also warns during an emergency break, because used time still counts.
+- It needs the accessibility service, usage access and notifications switched on.
+
 ## Under the hood
 
 ```

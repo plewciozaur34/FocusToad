@@ -41,7 +41,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Create limits for one app or a group
 - [x] Show time used today
 - [x] Block when the limit runs out, even if the app is open
-- [ ] Warning 5 minutes before the limit runs out
+- [x] Warning 5 minutes before the limit runs out
 
 ## 7. Polish
 - [ ] Add the real background and blocked-screen pictures (day and night)

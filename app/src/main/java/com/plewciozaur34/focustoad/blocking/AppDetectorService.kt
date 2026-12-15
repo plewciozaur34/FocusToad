@@ -10,6 +10,7 @@ import com.plewciozaur34.focustoad.apps.NfcAppsStore
 import com.plewciozaur34.focustoad.limit.DailyLimit
 import com.plewciozaur34.focustoad.limit.LimitStore
 import com.plewciozaur34.focustoad.limit.readUsedToday
+import com.plewciozaur34.focustoad.permissions.isUsageAccessAllowed
 import com.plewciozaur34.focustoad.schedule.SchedulePeriod
 import com.plewciozaur34.focustoad.schedule.ScheduleStore
 import java.io.IOException
@@ -123,6 +124,10 @@ class AppDetectorService : AccessibilityService() {
                     limits = saved
                     // A limit may have been added, or its time lowered, for the open app.
                     foregroundPackage?.let(::watchLimit)
+                    // Or one already warned about raised, switched off or deleted. With no limits
+                    // left, there is no time worth reading.
+                    val used = if (saved.isEmpty()) emptyMap() else readUsedToday(this@AppDetectorService)
+                    updateLimitWarnings(UsedOn(LocalDate.now(), used))
                 }
             } catch (e: IOException) {
                 Log.w(TAG, "Stopped reading the daily limits", e)
@@ -192,12 +197,13 @@ class AppDetectorService : AccessibilityService() {
                 }
                 val used = UsedOn(today, readUsedToday(this@AppDetectorService))
                 usedToday = used
+                updateLimitWarnings(used)
                 val left = limitTimeLeftMs(packageName, limits, used.msByApp, today.dayOfWeek)
                     ?: continue
                 if (left <= 0) blockIfNeeded(packageName)
                 // Run out but still open, during a break: kept up to date, so the app is covered
                 // when the break ends and the count resets at midnight.
-                delay(if (left <= 0) LIMIT_CHECK_MS else left.coerceAtMost(LIMIT_CHECK_MS))
+                delay(nextLimitCheckMs(left, LIMIT_CHECK_MS))
             }
         }
     }
@@ -239,6 +245,23 @@ class AppDetectorService : AccessibilityService() {
         )
     }
 
+    /** Warns about the limits of the open app that are about to run out, after [used]. */
+    private fun updateLimitWarnings(used: UsedOn) {
+        // Without usage access nothing is counted, so no limit can run out.
+        val counted = isUsageAccessAllowed(this)
+        val day = used.date.dayOfWeek
+        warnings.updateLimits(
+            warnable = if (counted) warnableLimits(limits, used.msByApp, day) else emptyList(),
+            toWarn = if (counted) {
+                limitsToWarn(foregroundPackage, limits, used.msByApp, day)
+            } else {
+                emptyList()
+            },
+            usedMsByApp = used.msByApp,
+            today = used.date
+        )
+    }
+
     private fun resetIsDue(requested: ResetRequest?): Boolean =
         isResetDue(requested, currentMoment(this), isClockAutomatic(this))
 
@@ -260,7 +283,7 @@ class AppDetectorService : AccessibilityService() {
     override fun onDestroy() {
         scope.cancel()
         // Switched off, the service blocks nothing, so a warning would be wrong.
-        warnings.update(emptyList())
+        warnings.clear()
         super.onDestroy()
     }
 }

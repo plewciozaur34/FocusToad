@@ -253,3 +253,14 @@ Why things are the way they are. Add new entries at the bottom.
 | Usage is only read while an app with a limit today is open | Other apps never need it. |
 | The store reads the used time just before each change, to know which limits are locked | A limit can run out while its edit screen is open. |
 | The app screens now read the used time each minute on every tab, not only on the Daily limit tab | The NFC tab and settings need to know whether a limit has run out. |
+
+## 2026-12-15: Warning before a limit runs out
+
+| Decision | Reason |
+|---|---|
+| It warns while one of the limit's apps is open and 5 minutes or less are left, once per limit per day | My choice. The time only runs down while its apps are used. |
+| The title names the limit, or its apps, and the minutes left | My choice. |
+| It stays after leaving the app, until the limit runs out, is raised, switched off or deleted, or midnight | My choice. A reminder of the time left. |
+| It also warns during an emergency break | My choice. Time used during a break still counts. |
+| The minutes in the title are not updated while it is shown | Updating would bring back a warning you swiped away. |
+| Which limits were warned about is kept in memory only | If the accessibility service restarts, a limit may warn a second time that day. Rare, and harmless. A warning left from before the restart is still taken away once it no longer applies. |
