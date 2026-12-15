@@ -75,6 +75,11 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-15
 - **Details:** `LimitStore` is created in `MainActivity` without a `locked` check, so it never refuses a looser edit, and `MainScreen` gets no `lockedLimitIds`. Nothing can run out until usage is counted. When "Block when the limit runs out" is built, pass both, so a limit that has run out can only be made stricter, also when it runs out while its edit screen is open.
 
+### #13: An app can be counted too long after the phone dies
+- **Type:** bug
+- **Found:** 2026-12-15
+- **Details:** Time used today counts an app from when it opens until it closes or the screen goes off. If the phone switches off without telling Android (for example an empty battery) while an app is open, the app may keep counting until the next screen-off, so a limit could run out early. Not seen on the phone. Fix if it happens: stop counting every app at a boot event.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git

@@ -28,3 +28,4 @@ What changed in each version of FocusToad.
 - Schedule periods now block their apps, also overnight. An open app is covered when a period starts. While a period is blocking you can only add apps to it, the emergency break works on it, and the break length is locked. A blocked screen left open closes when the period ends.
 - A notification now warns you 5 minutes before a schedule period starts blocking.
 - Added daily limits on the Daily limit tab: each has apps that share the time, weekdays, a time a day (5 minutes to 12 hours), an optional name and an on/off switch. You can edit and delete them. They do not count or block anything yet.
+- Each daily limit now shows the time used today, for example "Used today: 18 min of 30 min". It does not block anything yet.

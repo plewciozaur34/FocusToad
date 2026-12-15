@@ -11,21 +11,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
+import com.plewciozaur34.focustoad.blocking.limitAppliesOn
+import com.plewciozaur34.focustoad.blocking.usedMinutes
 import com.plewciozaur34.focustoad.limit.DailyLimit
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.components.ToadSwitch
+import java.time.DayOfWeek
 
 /**
  * The list of daily limits. [apps] is null while the phone's apps are still loading. Limits in
- * [lockedIds] have run out today, so they cannot be switched off.
+ * [lockedIds] have run out today, so they cannot be switched off. [usedMsByApp] is how long each app
+ * has been used today, or null while it is being read. Without [usageAccess] it cannot be read.
  */
 @Composable
 fun LimitScreen(
     limits: List<DailyLimit>,
     apps: List<InstalledApp>?,
     lockedIds: Set<Int>,
+    today: DayOfWeek,
+    usedMsByApp: Map<String, Long>?,
+    usageAccess: Boolean,
     onAdd: () -> Unit,
     onEdit: (DailyLimit) -> Unit,
     onEnabledChange: (id: Int, enabled: Boolean) -> Unit,
@@ -43,6 +50,9 @@ fun LimitScreen(
                 limit = limit,
                 apps = apps,
                 locked = limit.id in lockedIds,
+                today = today,
+                usedMsByApp = usedMsByApp,
+                usageAccess = usageAccess,
                 onEdit = { onEdit(limit) },
                 onEnabledChange = { onEnabledChange(limit.id, it) }
             )
@@ -56,6 +66,9 @@ private fun LimitCard(
     limit: DailyLimit,
     apps: List<InstalledApp>?,
     locked: Boolean,
+    today: DayOfWeek,
+    usedMsByApp: Map<String, Long>?,
+    usageAccess: Boolean,
     onEdit: () -> Unit,
     onEnabledChange: (Boolean) -> Unit
 ) {
@@ -85,7 +98,18 @@ private fun LimitCard(
         if (limit.name.isNotEmpty() && apps != null) Text(appsText)
         Text(daysText(limit.days))
         Text(stringResource(R.string.limit_per_day, durationText(limit.minutes)))
-        if (!limit.enabled) Text(stringResource(R.string.limit_off))
+        when {
+            !limit.enabled -> Text(stringResource(R.string.limit_off))
+            !limitAppliesOn(limit, today) -> Text(stringResource(R.string.limit_not_today))
+            !usageAccess -> Text(stringResource(R.string.limit_no_usage_access))
+            usedMsByApp != null -> Text(
+                stringResource(
+                    R.string.limit_used,
+                    durationText(usedMinutes(limit, usedMsByApp)),
+                    durationText(limit.minutes)
+                )
+            )
+        }
         ToadSecondaryButton(stringResource(R.string.limit_edit), onClick = onEdit)
     }
 }

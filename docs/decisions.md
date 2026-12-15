@@ -230,3 +230,14 @@ Why things are the way they are. Add new entries at the bottom.
 | While locked, apps and days can be added and the time lowered | Each of these only makes the limit stricter. |
 | The time is set with minus and plus buttons, not a clock | A clock picks a time of day, not a length of time. |
 | Limits are stored with DataStore, one value for each field, like periods | Same reason as periods. |
+
+## 2026-12-15: Time used today
+
+| Decision | Reason |
+|---|---|
+| Time is counted from the phone's usage events since midnight, not its daily totals | The totals do not split exactly at midnight, and the events also show an app that is open right now. |
+| An app counts from when one of its screens comes to the front until the last one leaves, or the screen goes off | That is the time you are actually using it. |
+| Events from the day before are read too | So an app already open at midnight counts from midnight. |
+| On a day the limit doesn't apply it shows "Not limited today" | My choice. |
+| A limit that is off shows no time | My choice. It limits nothing. |
+| Without usage access each card says to allow it; the button stays on the NFC tab | My choice. |

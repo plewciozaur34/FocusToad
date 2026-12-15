@@ -24,6 +24,7 @@ import com.plewciozaur34.focustoad.blocking.isPeriodActive
 import com.plewciozaur34.focustoad.blocking.onlyStricter
 import com.plewciozaur34.focustoad.limit.DailyLimit
 import com.plewciozaur34.focustoad.limit.LIMIT_MAX_MINUTES
+import com.plewciozaur34.focustoad.limit.readUsedToday
 import com.plewciozaur34.focustoad.nfc.TagUiState
 import com.plewciozaur34.focustoad.permissions.PermissionStep
 import com.plewciozaur34.focustoad.schedule.SchedulePeriod
@@ -99,6 +100,7 @@ fun MainScreen(
     val context = LocalContext.current
     // Previews in Android Studio have no phone to ask for its apps.
     val isPreview = LocalInspectionMode.current
+    val usageAccess = PermissionStep.UsageAccess !in missing
     // null while the list is still loading. It is loaded again whenever an app list is
     // opened or closed, so newly installed apps show up.
     val installedApps by produceState<List<InstalledApp>?>(
@@ -223,6 +225,19 @@ fun MainScreen(
         return
     }
 
+    // Read only while the limit tab shows, again each minute and when usage access changes.
+    // null until it has been read.
+    val usedToday by produceState<Map<String, Long>?>(
+        initialValue = null, selectedTab, now, usageAccess
+    ) {
+        if (selectedTab == MainTab.Limit && usageAccess) {
+            value = if (isPreview) emptyMap() else readUsedToday(context)
+        } else {
+            // Or an old count, maybe yesterday's, would show for a moment on coming back.
+            value = null
+        }
+    }
+
     ToadScaffold(
         bottomBar = {
             ToadTabBar(
@@ -268,6 +283,9 @@ fun MainScreen(
                 limits = limits,
                 apps = installedApps,
                 lockedIds = lockedLimitIds,
+                today = now.dayOfWeek,
+                usedMsByApp = usedToday,
+                usageAccess = usageAccess,
                 onAdd = { editingLimit = DailyLimit() },
                 onEdit = { editingLimit = it },
                 onEnabledChange = onLimitEnabledChange,

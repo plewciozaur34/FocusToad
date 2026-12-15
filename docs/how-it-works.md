@@ -48,7 +48,8 @@ Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
 - Each limit has an on/off switch. A limit that is off limits nothing.
 - A limit is added, changed or deleted on its own screen. Changes are kept when you press Save; going back throws them away. Deleting asks first.
 - Once a limit's time has run out for the day, it can only be made stricter until midnight: you can add apps and days and lower the time, but not change its name, raise the time, remove apps or days, switch it off or delete it.
-- Each limit shows the time used today, for example "18 of 30 min".
+- Each limit shows the time used today, for example "Used today: 18 min of 30 min". The apps of a group add up. An app counts while it is on screen, and stops when you leave it or the screen goes off. The count is read again each minute while the tab is open.
+- On a day the limit doesn't apply, it says "Not limited today" instead. A limit that is off shows no time. Without usage access, it says to allow it.
 - Used time resets at midnight.
 
 ### Settings

@@ -88,6 +88,9 @@
     <string name="limit_per_day">Up to %1$s a day</string>
     <string name="limit_no_apps">No apps</string>
     <string name="limit_off">Switched off</string>
+    <string name="limit_used">Used today: %1$s of %2$s</string>
+    <string name="limit_not_today">Not limited today</string>
+    <string name="limit_no_usage_access">Allow usage access to count time</string>
     <string name="limit_switch">On or off: %1$s</string>
     <string name="limit_new_title">New limit</string>
     <string name="limit_edit_title">Edit limit</string>
