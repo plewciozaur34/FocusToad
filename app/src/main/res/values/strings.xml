@@ -83,6 +83,36 @@
     <string name="warning_title">Blocking starts at %1$s</string>
     <string name="warning_text">%1$s will be blocked.</string>
     <string name="limit_empty">Your daily limits will show up here.</string>
+    <string name="limit_add">Add limit</string>
+    <string name="limit_edit">Edit</string>
+    <string name="limit_per_day">Up to %1$s a day</string>
+    <string name="limit_no_apps">No apps</string>
+    <string name="limit_off">Switched off</string>
+    <string name="limit_switch">On or off: %1$s</string>
+    <string name="limit_new_title">New limit</string>
+    <string name="limit_edit_title">Edit limit</string>
+    <string name="limit_name">Name (optional)</string>
+    <string name="limit_days">Days</string>
+    <string name="limit_time">Time a day</string>
+    <string name="limit_time_shared">The chosen apps share this time.</string>
+    <string name="limit_hours_more">One hour more</string>
+    <string name="limit_hours_less">One hour less</string>
+    <string name="limit_minutes_more">5 minutes more</string>
+    <string name="limit_minutes_less">5 minutes less</string>
+    <string name="limit_locked">This limit has run out today. You can add apps and days or lower the time, but not change anything else until midnight.</string>
+    <string name="limit_apps">Limited apps</string>
+    <string name="limit_problem_days">Choose at least one day.</string>
+    <string name="limit_problem_apps">Choose at least one app.</string>
+    <string name="limit_save">Save</string>
+    <string name="limit_delete">Delete limit</string>
+    <string name="limit_delete_title">Delete this limit?</string>
+    <string name="limit_delete_text">It cannot be brought back.</string>
+    <string name="limit_delete_yes">Delete</string>
+    <string name="limit_delete_no">Keep it</string>
+    <!-- A length of time, for example "1 h 30 min". -->
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_minutes">%1$d min</string>
 
     <string name="choose_apps">Choose apps</string>
     <string name="back">Back</string>

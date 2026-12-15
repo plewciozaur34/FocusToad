@@ -42,6 +42,7 @@ import com.plewciozaur34.focustoad.permissions.isAccessibilityOn
 import com.plewciozaur34.focustoad.permissions.isUsageAccessAllowed
 import com.plewciozaur34.focustoad.permissions.missingSteps
 import com.plewciozaur34.focustoad.permissions.settingsIntent
+import com.plewciozaur34.focustoad.limit.LimitStore
 import com.plewciozaur34.focustoad.schedule.ScheduleStore
 import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.settings.SettingsStore
@@ -111,6 +112,7 @@ class MainActivity : ComponentActivity() {
         val settingsStore = SettingsStore(this)
         val breakStore = BreakStore(this)
         val scheduleStore = ScheduleStore(this)
+        val limitStore = LimitStore(this)
         val savedBreaks = breakStore.lastBreak.map(::SavedBreak)
         // Read at the moment of saving, so a block that has just started counts.
         val blockActive = combine(nfcAppsStore.isOn, scheduleStore.periods) { nfcOn, periods ->
@@ -134,6 +136,7 @@ class MainActivity : ComponentActivity() {
             val resetRequest by nfcAppsStore.resetRequest.collectAsState(initial = null as ResetRequest?)
             val savedBreak by savedBreaks.collectAsState(initial = null)
             val periods by scheduleStore.periods.collectAsState(initial = null)
+            val limits by limitStore.limits.collectAsState(initial = null)
             val walkthroughDone by walkthroughStore.isDone.collectAsState(initial = null)
             val settings by settingsStore.settings.collectAsState(initial = null)
             // The steps the walkthrough is showing. Empty while it is closed.
@@ -152,6 +155,7 @@ class MainActivity : ComponentActivity() {
                 val saved = settings
                 val breaks = savedBreak
                 val schedule = periods
+                val dailyLimits = limits
                 if (steps.isNotEmpty()) {
                     PermissionWalkthrough(
                         steps = steps,
@@ -164,7 +168,7 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 } else if (apps != null && saved != null && breaks != null && done != null &&
-                    schedule != null &&
+                    schedule != null && dailyLimits != null &&
                     (done || missing.isEmpty())
                 ) {
                     MainScreen(
@@ -220,6 +224,12 @@ class MainActivity : ComponentActivity() {
                         },
                         onPeriodEnabledChange = { id, enabled ->
                             lifecycleScope.launch { scheduleStore.setEnabled(id, enabled) }
+                        },
+                        limits = dailyLimits,
+                        onSaveLimit = { limit -> lifecycleScope.launch { limitStore.save(limit) } },
+                        onDeleteLimit = { id -> lifecycleScope.launch { limitStore.delete(id) } },
+                        onLimitEnabledChange = { id, enabled ->
+                            lifecycleScope.launch { limitStore.setEnabled(id, enabled) }
                         }
                     )
                 }

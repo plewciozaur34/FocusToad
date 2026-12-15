@@ -15,9 +15,10 @@ fun ToadIconButton(
     @DrawableRes icon: Int,
     @StringRes description: Int,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
-    IconButton(onClick = onClick, modifier = modifier) {
+    IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
         Icon(painterResource(icon), contentDescription = stringResource(description))
     }
 }

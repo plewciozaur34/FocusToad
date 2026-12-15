@@ -217,3 +217,16 @@ Why things are the way they are. Add new entries at the bottom.
 | The accessibility service shows it, without an alarm, so a sleeping phone shows it when woken | My choice. Simpler, and needs no new permission. |
 | No warning for apps that are blocked anyway | My choice. A warning is only useful when something is about to change. |
 | No warning for a start covered by an emergency break | Nothing is blocked at that time. |
+
+## 2026-12-15: Daily limits
+
+| Decision | Reason |
+|---|---|
+| The time a day is set with hours and minutes, in 5-minute steps, from 5 minutes to 12 hours | My choice. Flexible, and the steps keep it quick to set. |
+| Each limit has its own weekdays | My choice. Weekends can have a different limit, or none. |
+| An optional name and an on/off switch, edited on its own screen with Save, like periods | My choice. Works the same way as the schedule. |
+| A limit without a name is listed by its apps | The apps say more about a limit than its days do. |
+| A limit is locked only once its time has run out today | My choice. Before then, nothing is being blocked. |
+| While locked, apps and days can be added and the time lowered | Each of these only makes the limit stricter. |
+| The time is set with minus and plus buttons, not a clock | A clock picks a time of day, not a length of time. |
+| Limits are stored with DataStore, one value for each field, like periods | Same reason as periods. |

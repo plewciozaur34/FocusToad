@@ -70,6 +70,11 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-13
 - **Details:** When a break runs out or a schedule period starts, FocusToad blocks the app it last saw opening. If the phone does not report going home by gesture, or switching apps from recents, the blocked screen could appear over the home screen, or an open blocked app could stay uncovered. Test both on the phone. If either fails, confirm the current app with usage access at that moment.
 
+### #12: Daily limits are not locked by the store yet
+- **Type:** task
+- **Found:** 2026-12-15
+- **Details:** `LimitStore` is created in `MainActivity` without a `locked` check, so it never refuses a looser edit, and `MainScreen` gets no `lockedLimitIds`. Nothing can run out until usage is counted. When "Block when the limit runs out" is built, pass both, so a limit that has run out can only be made stricter, also when it runs out while its edit screen is open.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git

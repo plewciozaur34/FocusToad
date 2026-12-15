@@ -40,8 +40,14 @@ Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
 
 ### Tab 3: Daily limit
 
-- A list of limits.
+- A list of limits, in the order they were added, with a button to add one.
 - Each limit covers one app, or a group of apps that share the time.
+- Each limit has its own weekdays, time a day and apps, and a name if you give it one. Without a name it is listed by its apps. On other days its apps are not limited.
+- The time a day is set in hours and minutes, in 5-minute steps, from 5 minutes up to 12 hours.
+- It needs at least one day and one app. All days are chosen for a new limit.
+- Each limit has an on/off switch. A limit that is off limits nothing.
+- A limit is added, changed or deleted on its own screen. Changes are kept when you press Save; going back throws them away. Deleting asks first.
+- Once a limit's time has run out for the day, it can only be made stricter until midnight: you can add apps and days and lower the time, but not change its name, raise the time, remove apps or days, switch it off or delete it.
 - Each limit shows the time used today, for example "18 of 30 min".
 - Used time resets at midnight.
 
