@@ -3,31 +3,30 @@ package com.plewciozaur34.focustoad.blocking
 import com.plewciozaur34.focustoad.schedule.SchedulePeriod
 import java.time.LocalDateTime
 
-/** Which rules are blocking an app. Daily limits will be added here. */
-enum class BlockReason { NFC, SCHEDULE, NFC_AND_SCHEDULE }
+/** A rule that can block an app. */
+enum class BlockReason { NFC, SCHEDULE, LIMIT }
 
 /**
- * The one place that decides whether an app is blocked. Returns why [packageName] is blocked
- * right now, or null if it can be used. During an emergency break ([onBreak]) nothing is blocked.
- * A lost-tag reset that is due ([resetDue]) lifts NFC blocking, even before it has been saved.
+ * The one place that decides whether an app is blocked. Returns every rule that blocks
+ * [packageName] right now; empty if it can be used. [limitedApps] are the apps whose daily limit has
+ * run out today. During an emergency break ([onBreak]) nothing is blocked. A lost-tag reset that is
+ * due ([resetDue]) lifts NFC blocking, even before it has been saved.
  */
-fun blockReason(
+fun blockReasons(
     packageName: String,
     nfcOn: Boolean,
     nfcApps: Set<String>,
     periods: List<SchedulePeriod>,
+    limitedApps: Set<String>,
     now: LocalDateTime,
     onBreak: Boolean,
     resetDue: Boolean
-): BlockReason? {
-    if (onBreak) return null
-    val byNfc = nfcOn && !resetDue && packageName in nfcApps
-    val bySchedule = packageName in scheduledApps(periods, now)
-    return when {
-        byNfc && bySchedule -> BlockReason.NFC_AND_SCHEDULE
-        byNfc -> BlockReason.NFC
-        bySchedule -> BlockReason.SCHEDULE
-        else -> null
+): Set<BlockReason> {
+    if (onBreak) return emptySet()
+    return buildSet {
+        if (nfcOn && !resetDue && packageName in nfcApps) add(BlockReason.NFC)
+        if (packageName in scheduledApps(periods, now)) add(BlockReason.SCHEDULE)
+        if (packageName in limitedApps) add(BlockReason.LIMIT)
     }
 }
 

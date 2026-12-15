@@ -20,7 +20,9 @@ import com.plewciozaur34.focustoad.ui.rememberNow
 import com.plewciozaur34.focustoad.ui.theme.FocusToadTheme
 import java.time.LocalDateTime
 
-private const val EXTRA_REASON = "reason"
+private const val EXTRA_REASONS = "reasons"
+private const val EXTRA_SCHEDULE_UNTIL = "schedule_until"
+private const val EXTRA_LIMIT_UNTIL = "limit_until"
 private const val EXTRA_UNTIL = "until"
 
 /** Covers a blocked app. */
@@ -28,17 +30,25 @@ class BlockedActivity : ComponentActivity() {
     /** Goes up each time another app is blocked while this screen already exists. */
     private var timesReshown by mutableIntStateOf(0)
 
-    /** Why the app is blocked. Changes if this screen is reused for another block. */
-    private var reason by mutableStateOf(BlockReason.NFC)
+    /** The rules that block the app. Changes if this screen is reused for another block. */
+    private var reasons by mutableStateOf(setOf(BlockReason.NFC))
 
-    /** When the schedule stops blocking it, or null if that does not apply or never happens. */
+    /** When the periods stop blocking it, or null if they never do. */
+    private var scheduleUntil by mutableStateOf<LocalDateTime?>(null)
+
+    /** When its daily limit starts over. */
+    private var limitUntil by mutableStateOf<LocalDateTime?>(null)
+
+    /**
+     * When the periods and limits together stop blocking it, or null if that never happens. The
+     * NFC tag is left aside.
+     */
     private var until by mutableStateOf<LocalDateTime?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        reason = reasonOf(intent)
-        until = untilOf(intent)
+        readExtras(intent)
         val settingsStore = SettingsStore(this)
         setContent {
             // null until the saved times have been read.
@@ -48,14 +58,14 @@ class BlockedActivity : ComponentActivity() {
             // Waiting avoids showing a day screen for a moment at night.
             settings?.let { saved ->
                 val isNight = rememberIsNight(saved)
-                // The screen may be left open past the end of a period.
+                // The screen may be left open past the end of a period, or past midnight.
                 val now = rememberNow()
-                val current = reasonAt(reason, until, now)
-                LaunchedEffect(current) { if (current == null) finish() }
-                if (current == null) return@let
+                val current = reasonsAt(reasons, scheduleUntil, limitUntil, now)
+                LaunchedEffect(current) { if (current.isEmpty()) finish() }
+                if (current.isEmpty()) return@let
                 FocusToadTheme(isNight = isNight) {
                     BlockedScreen(
-                        reason = current,
+                        reasons = current,
                         until = until,
                         now = now,
                         timesReshown = timesReshown,
@@ -72,18 +82,26 @@ class BlockedActivity : ComponentActivity() {
         // Keeps the newest intent, so recreating the screen (for example by rotating the
         // phone) still shows the latest reason.
         setIntent(intent)
-        reason = reasonOf(intent)
-        until = untilOf(intent)
+        readExtras(intent)
         timesReshown++
     }
 
-    /** An unknown or missing reason falls back to NFC instead of crashing. */
-    private fun reasonOf(intent: Intent): BlockReason =
-        BlockReason.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_REASON) }
-            ?: BlockReason.NFC
+    private fun readExtras(intent: Intent) {
+        reasons = reasonsOf(intent)
+        scheduleUntil = timeOf(intent, EXTRA_SCHEDULE_UNTIL)
+        limitUntil = timeOf(intent, EXTRA_LIMIT_UNTIL)
+        until = timeOf(intent, EXTRA_UNTIL)
+    }
 
-    private fun untilOf(intent: Intent): LocalDateTime? =
-        intent.getStringExtra(EXTRA_UNTIL)?.let(LocalDateTime::parse)
+    /** Unknown or missing reasons fall back to NFC instead of crashing. */
+    private fun reasonsOf(intent: Intent): Set<BlockReason> {
+        val names = intent.getStringArrayExtra(EXTRA_REASONS).orEmpty()
+        return BlockReason.entries.filter { it.name in names }.toSet()
+            .ifEmpty { setOf(BlockReason.NFC) }
+    }
+
+    private fun timeOf(intent: Intent, name: String): LocalDateTime? =
+        intent.getStringExtra(name)?.let(LocalDateTime::parse)
 
     private fun goHome() {
         startActivity(
@@ -96,9 +114,17 @@ class BlockedActivity : ComponentActivity() {
 
     companion object {
         /** Opens the blocked screen from outside an Activity, which needs a new "task". */
-        fun intent(context: Context, reason: BlockReason, until: LocalDateTime?): Intent =
+        fun intent(
+            context: Context,
+            reasons: Set<BlockReason>,
+            scheduleUntil: LocalDateTime?,
+            limitUntil: LocalDateTime?,
+            until: LocalDateTime?
+        ): Intent =
             Intent(context, BlockedActivity::class.java)
-                .putExtra(EXTRA_REASON, reason.name)
+                .putExtra(EXTRA_REASONS, reasons.map { it.name }.toTypedArray())
+                .putExtra(EXTRA_SCHEDULE_UNTIL, scheduleUntil?.toString())
+                .putExtra(EXTRA_LIMIT_UNTIL, limitUntil?.toString())
                 .putExtra(EXTRA_UNTIL, until?.toString())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

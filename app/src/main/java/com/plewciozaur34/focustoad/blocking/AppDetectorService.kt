@@ -7,12 +7,17 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.plewciozaur34.focustoad.apps.NfcAppsStore
+import com.plewciozaur34.focustoad.limit.DailyLimit
+import com.plewciozaur34.focustoad.limit.LimitStore
+import com.plewciozaur34.focustoad.limit.readUsedToday
 import com.plewciozaur34.focustoad.schedule.SchedulePeriod
 import com.plewciozaur34.focustoad.schedule.ScheduleStore
 import java.io.IOException
+import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -25,6 +30,12 @@ private const val TAG = "AppDetector"
 private const val BREAK_CHECK_MS = 1000L
 private const val RESET_CHECK_MS = 60_000L
 private const val SCHEDULE_CHECK_MS = 1000L
+// The longest wait between two reads of the time used, while a limited app is open. Also catches
+// a phone that slept meanwhile.
+private const val LIMIT_CHECK_MS = 60_000L
+
+/** How long each app was used on [date], as last read. */
+private data class UsedOn(val date: LocalDate, val msByApp: Map<String, Long>)
 
 /**
  * Notices which app is on the screen, and covers it with the blocked screen if it is blocked.
@@ -38,6 +49,10 @@ class AppDetectorService : AccessibilityService() {
     private var lastBreak: EmergencyBreak? = null
     private var resetRequest: ResetRequest? = null
     private var periods: List<SchedulePeriod> = emptyList()
+    private var limits: List<DailyLimit> = emptyList()
+    private var usedToday: UsedOn? = null
+    // Counts down the time left for the app on the screen, while it has a limit.
+    private var limitWatch: Job? = null
     // The app on the screen, so it can be blocked when a period starts or a break ends while
     // it is open.
     private var foregroundPackage: String? = null
@@ -50,6 +65,7 @@ class AppDetectorService : AccessibilityService() {
         val store = NfcAppsStore(this)
         val breakStore = BreakStore(this)
         val scheduleStore = ScheduleStore(this)
+        val limitStore = LimitStore(this)
         // Read once right away, so an app that is already open when the service starts
         // (for example after a restart) is not let through while the list loads.
         try {
@@ -59,6 +75,7 @@ class AppDetectorService : AccessibilityService() {
                 lastBreak = breakStore.lastBreak.first()
                 resetRequest = store.resetRequest.first()
                 periods = scheduleStore.periods.first()
+                limits = limitStore.limits.first()
             }
         } catch (e: IOException) {
             Log.w(TAG, "Could not read the saved blocks", e)
@@ -102,6 +119,17 @@ class AppDetectorService : AccessibilityService() {
         }
         scope.launch {
             try {
+                limitStore.limits.collect { saved ->
+                    limits = saved
+                    // A limit may have been added, or its time lowered, for the open app.
+                    foregroundPackage?.let(::watchLimit)
+                }
+            } catch (e: IOException) {
+                Log.w(TAG, "Stopped reading the daily limits", e)
+            }
+        }
+        scope.launch {
+            try {
                 // collectLatest stops the waiting below if the reset is cancelled or done.
                 store.resetRequest.collectLatest { requested ->
                     resetRequest = requested
@@ -139,8 +167,39 @@ class AppDetectorService : AccessibilityService() {
         // The keyboard or the notification shade appearing doesn't mean you left the app.
         if (!isAppScreen(packageName, className)) return
 
-        foregroundPackage = packageName
+        if (packageName != foregroundPackage) {
+            foregroundPackage = packageName
+            watchLimit(packageName)
+        }
         blockIfNeeded(packageName)
+    }
+
+    /**
+     * While [packageName] is on the screen and has a daily limit, reads the time used again just
+     * before the limit would run out, and covers the app once it has. Replaces the watch of the
+     * app that was on the screen before.
+     */
+    private fun watchLimit(packageName: String) {
+        limitWatch?.cancel()
+        limitWatch = scope.launch {
+            while (true) {
+                val today = LocalDate.now()
+                // Reading the usage is only worth it for an app with a limit today. Checked again
+                // later, because an app left open past midnight may have a limit on the new day.
+                if (limitTimeLeftMs(packageName, limits, emptyMap(), today.dayOfWeek) == null) {
+                    delay(LIMIT_CHECK_MS)
+                    continue
+                }
+                val used = UsedOn(today, readUsedToday(this@AppDetectorService))
+                usedToday = used
+                val left = limitTimeLeftMs(packageName, limits, used.msByApp, today.dayOfWeek)
+                    ?: continue
+                if (left <= 0) blockIfNeeded(packageName)
+                // Run out but still open, during a break: kept up to date, so the app is covered
+                // when the break ends and the count resets at midnight.
+                delay(if (left <= 0) LIMIT_CHECK_MS else left.coerceAtMost(LIMIT_CHECK_MS))
+            }
+        }
     }
 
     /** Shows the blocked screen if [packageName] is blocked right now. */
@@ -148,15 +207,23 @@ class AppDetectorService : AccessibilityService() {
         val onBreak = isOnBreak(lastBreak, currentMoment(this))
         val resetDue = resetIsDue(resetRequest)
         val time = LocalDateTime.now()
-        val reason = blockReason(packageName, nfcOn, nfcApps, periods, time, onBreak, resetDue)
-            ?: return
+        // A count from before midnight no longer applies.
+        val used = usedToday?.takeIf { it.date == time.toLocalDate() }?.msByApp.orEmpty()
+        val limited = limitedApps(limits, used, time.dayOfWeek)
+        val reasons =
+            blockReasons(packageName, nfcOn, nfcApps, periods, limited, time, onBreak, resetDue)
+        if (reasons.isEmpty()) return
         val now = SystemClock.elapsedRealtime()
         if (!shouldShowBlockedScreen(packageName, lastShownPackage, lastShownAtMs, now)) return
         lastShownPackage = packageName
         lastShownAtMs = now
-        val until =
-            if (reason == BlockReason.NFC) null else scheduleEnd(packageName, periods, time)
-        startActivity(BlockedActivity.intent(this, reason, until))
+        val scheduleUntil =
+            if (BlockReason.SCHEDULE in reasons) scheduleEnd(packageName, periods, time) else null
+        // Used time starts again from zero at midnight.
+        val limitUntil =
+            if (BlockReason.LIMIT in reasons) time.toLocalDate().plusDays(1).atStartOfDay() else null
+        val until = blockEnd(packageName, periods, limitUntil, time)
+        startActivity(BlockedActivity.intent(this, reasons, scheduleUntil, limitUntil, until))
     }
 
     /** Warns about the periods that are about to start. */

@@ -20,6 +20,7 @@ import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.blocking.ResetRequest
 import com.plewciozaur34.focustoad.blocking.canChangeNfcApp
 import com.plewciozaur34.focustoad.blocking.isBlockActive
+import com.plewciozaur34.focustoad.blocking.isLimitReached
 import com.plewciozaur34.focustoad.blocking.isPeriodActive
 import com.plewciozaur34.focustoad.blocking.onlyStricter
 import com.plewciozaur34.focustoad.limit.DailyLimit
@@ -70,8 +71,6 @@ fun MainScreen(
     onDeletePeriod: (id: Int) -> Unit = {},
     onPeriodEnabledChange: (id: Int, enabled: Boolean) -> Unit = { _, _ -> },
     limits: List<DailyLimit> = emptyList(),
-    // The limits whose time has run out today. They can only be made stricter.
-    lockedLimitIds: Set<Int> = emptySet(),
     onSaveLimit: (DailyLimit) -> Unit = {},
     onDeleteLimit: (id: Int) -> Unit = {},
     onLimitEnabledChange: (id: Int, enabled: Boolean) -> Unit = { _, _ -> }
@@ -91,16 +90,24 @@ fun MainScreen(
     var choosingLimitApps by rememberSaveable { mutableStateOf(false) }
     // Periods start and stop blocking as time passes.
     val now = rememberNow()
-    val blockActive = isBlockActive(nfcOn, periods, now)
-    val openSettings = {
-        onOpenSettings()
-        inSettings = true
-    }
-
     val context = LocalContext.current
     // Previews in Android Studio have no phone to ask for its apps.
     val isPreview = LocalInspectionMode.current
     val usageAccess = PermissionStep.UsageAccess !in missing
+    // How long each app was used today. Read again each minute and when usage access changes.
+    // null until it has been read.
+    val usedToday by produceState<Map<String, Long>?>(initialValue = null, now, usageAccess) {
+        value = if (isPreview || !usageAccess) emptyMap() else readUsedToday(context)
+    }
+    // The limits whose time has run out today. They can only be made stricter.
+    val lockedLimitIds = usedToday?.let { used ->
+        limits.filter { isLimitReached(it, used, now.dayOfWeek) }.map { it.id }.toSet()
+    }.orEmpty()
+    val blockActive = isBlockActive(nfcOn, periods, now, limitReached = lockedLimitIds.isNotEmpty())
+    val openSettings = {
+        onOpenSettings()
+        inSettings = true
+    }
     // null while the list is still loading. It is loaded again whenever an app list is
     // opened or closed, so newly installed apps show up.
     val installedApps by produceState<List<InstalledApp>?>(
@@ -223,19 +230,6 @@ fun MainScreen(
             onBack = { inSettings = false }
         )
         return
-    }
-
-    // Read only while the limit tab shows, again each minute and when usage access changes.
-    // null until it has been read.
-    val usedToday by produceState<Map<String, Long>?>(
-        initialValue = null, selectedTab, now, usageAccess
-    ) {
-        if (selectedTab == MainTab.Limit && usageAccess) {
-            value = if (isPreview) emptyMap() else readUsedToday(context)
-        } else {
-            // Or an old count, maybe yesterday's, would show for a moment on coming back.
-            value = null
-        }
     }
 
     ToadScaffold(

@@ -187,13 +187,18 @@
         <item>Shh. The pond is resting.</item>
     </string-array>
     <string name="blocked_by_nfc">Blocked by your NFC tag.</string>
-    <string name="blocked_until_nfc">It stays blocked until you tap the tag again.</string>
     <string name="blocked_by_schedule">Blocked by your schedule.</string>
-    <string name="blocked_by_both">Blocked by your NFC tag and your schedule.</string>
-    <!-- %1$s is one of the three "when" lines below. -->
-    <string name="blocked_until_schedule">It unblocks %1$s.</string>
-    <string name="blocked_until_both">Tap your tag to lift the NFC block. The schedule block ends %1$s.</string>
+    <string name="blocked_by_limit">Your daily limit for this app has run out.</string>
+    <string name="blocked_by_nfc_and_schedule">Blocked by your NFC tag and your schedule.</string>
+    <string name="blocked_by_nfc_and_limit">Blocked by your NFC tag, and your daily limit has run out.</string>
+    <string name="blocked_by_schedule_and_limit">Blocked by your schedule, and your daily limit has run out.</string>
+    <string name="blocked_by_all">Blocked by your NFC tag and your schedule, and your daily limit has run out.</string>
+    <string name="blocked_until_nfc">It stays blocked until you tap the tag again.</string>
+    <!-- %1$s is one of the "when" lines below. -->
+    <string name="blocked_until_time">It unblocks %1$s.</string>
+    <string name="blocked_until_nfc_and_time">Tap your tag to lift the NFC block. The rest ends %1$s.</string>
     <string name="blocked_until_never">Your periods leave no gap, so it stays blocked.</string>
+    <string name="when_midnight">at midnight</string>
     <string name="when_today">at %1$s</string>
     <string name="when_tomorrow">tomorrow at %1$s</string>
     <string name="when_day">on %1$s at %2$s</string>

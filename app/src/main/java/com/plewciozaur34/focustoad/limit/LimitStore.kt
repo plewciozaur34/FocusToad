@@ -11,8 +11,10 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.plewciozaur34.focustoad.blocking.isLimitReached
 import com.plewciozaur34.focustoad.blocking.onlyStricter
 import java.time.DayOfWeek
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -84,30 +86,40 @@ fun MutablePreferences.removeLimit(id: Int, locked: (DailyLimit) -> Boolean) {
 }
 
 /**
- * Saves the daily limits. Until usage is counted, no limit runs out, so none is locked; the
- * blocking step passes in which ones have.
+ * Saves the daily limits. A limit whose time has run out today can only be made stricter. How long
+ * each app was used today is read with [usedToday] just before each change.
  */
 class LimitStore(
     private val context: Context,
-    private val locked: (DailyLimit) -> Boolean = { false }
+    private val usedToday: suspend () -> Map<String, Long> = { readUsedToday(context) }
 ) {
     /** Sends the new list every time it changes. */
     val limits: Flow<List<DailyLimit>> = context.limitDataStore.data.map { it.limits() }
 
     suspend fun save(limit: DailyLimit) {
+        val locked = lockedNow()
         context.limitDataStore.edit { it.putLimit(limit, locked) }
     }
 
     suspend fun delete(id: Int) {
+        val locked = lockedNow()
         context.limitDataStore.edit { it.removeLimit(id, locked) }
     }
 
     suspend fun setEnabled(id: Int, enabled: Boolean) {
+        val locked = lockedNow()
         context.limitDataStore.edit { preferences ->
             val limit = preferences.limits().find { it.id == id } ?: return@edit
             // Switching off is not stricter, so a locked limit stays on.
             if (!enabled && locked(limit)) return@edit
             preferences.putLimit(limit.copy(enabled = enabled), locked)
         }
+    }
+
+    /** Which limits have run out, judged by the time used so far today. */
+    private suspend fun lockedNow(): (DailyLimit) -> Boolean {
+        val used = usedToday()
+        val today = LocalDate.now().dayOfWeek
+        return { isLimitReached(it, used, today) }
     }
 }

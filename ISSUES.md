@@ -70,11 +70,6 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-13
 - **Details:** When a break runs out or a schedule period starts, FocusToad blocks the app it last saw opening. If the phone does not report going home by gesture, or switching apps from recents, the blocked screen could appear over the home screen, or an open blocked app could stay uncovered. Test both on the phone. If either fails, confirm the current app with usage access at that moment.
 
-### #12: Daily limits are not locked by the store yet
-- **Type:** task
-- **Found:** 2026-12-15
-- **Details:** `LimitStore` is created in `MainActivity` without a `locked` check, so it never refuses a looser edit, and `MainScreen` gets no `lockedLimitIds`. Nothing can run out until usage is counted. When "Block when the limit runs out" is built, pass both, so a limit that has run out can only be made stricter, also when it runs out while its edit screen is open.
-
 ### #13: An app can be counted too long after the phone dies
 - **Type:** bug
 - **Found:** 2026-12-15
@@ -105,3 +100,9 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-13
 - **Details:** Request a reset, then in airplane mode set the date a day ahead, turn automatic date and time back on and restart. With no network, the phone may keep the hand-set date, and FocusToad would trust it and turn blocking off. Not tried on the phone. Closing it would need the time from a network source.
 - **Closed:** 2026-12-13. Won't fix: changing the clock to get out of a block is not a concern.
+
+### #12: Daily limits are not locked by the store yet
+- **Type:** task
+- **Found:** 2026-12-15
+- **Details:** `LimitStore` is created in `MainActivity` without a `locked` check, so it never refuses a looser edit, and `MainScreen` gets no `lockedLimitIds`. Nothing can run out until usage is counted. When "Block when the limit runs out" is built, pass both, so a limit that has run out can only be made stricter, also when it runs out while its edit screen is open.
+- **Fixed:** 2026-12-15. The store reads the used time before each change and only allows stricter edits to a run-out limit; the app screens work out which limits have run out from the used time.

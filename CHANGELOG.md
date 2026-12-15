@@ -29,3 +29,4 @@ What changed in each version of FocusToad.
 - A notification now warns you 5 minutes before a schedule period starts blocking.
 - Added daily limits on the Daily limit tab: each has apps that share the time, weekdays, a time a day (5 minutes to 12 hours), an optional name and an on/off switch. You can edit and delete them. They do not count or block anything yet.
 - Each daily limit now shows the time used today, for example "Used today: 18 min of 30 min". It does not block anything yet.
+- Daily limits now block: once a limit's time has run out, its apps are blocked until midnight, also if one is open at that moment. The blocked screen names every rule that blocks an app. A run-out limit can only be made stricter, can be paused with the emergency break, and locks the break length.

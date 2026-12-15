@@ -241,3 +241,15 @@ Why things are the way they are. Add new entries at the bottom.
 | On a day the limit doesn't apply it shows "Not limited today" | My choice. |
 | A limit that is off shows no time | My choice. It limits nothing. |
 | Without usage access each card says to allow it; the button stays on the NFC tab | My choice. |
+
+## 2026-12-15: Blocking when a limit runs out
+
+| Decision | Reason |
+|---|---|
+| A run-out limit counts as an active block: it offers the emergency break and locks the break length | Same as for periods: they are meant for any active block. |
+| The blocked screen names every rule that blocks the app, not only two | Follows the choice to name both NFC and schedule. |
+| For a limit it says the app unblocks "at midnight", and joins it with periods that follow on | The used time starts over at midnight. |
+| While a limited app is open, the service reads the used time again just before it would run out, and at least once a minute | Reading every second would be wasteful, and a single long wait misses time the phone slept. |
+| Usage is only read while an app with a limit today is open | Other apps never need it. |
+| The store reads the used time just before each change, to know which limits are locked | A limit can run out while its edit screen is open. |
+| The app screens now read the used time each minute on every tab, not only on the Daily limit tab | The NFC tab and settings need to know whether a limit has run out. |

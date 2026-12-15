@@ -62,20 +62,53 @@ class ScheduleRulesTest {
         assertFalse(hasJustBeenBlocked("b", before = emptySet(), current = setOf("a")))
     }
 
+    private val nfc = BlockReason.NFC
+    private val schedule = BlockReason.SCHEDULE
+    private val limit = BlockReason.LIMIT
+
     @Test
     fun blockedScreenKeepsItsReasonUntilThePeriodEnds() {
-        assertEquals(BlockReason.SCHEDULE, reasonAt(BlockReason.SCHEDULE, monday(17), monday(16, 59)))
-        assertNull(reasonAt(BlockReason.SCHEDULE, monday(17), monday(17)))
-        assertEquals(BlockReason.NFC, reasonAt(BlockReason.NFC_AND_SCHEDULE, monday(17), monday(17)))
-        assertEquals(BlockReason.NFC, reasonAt(BlockReason.NFC, null, monday(17)))
-        assertEquals(BlockReason.SCHEDULE, reasonAt(BlockReason.SCHEDULE, null, monday(17)))
+        assertEquals(setOf(schedule), reasonsAt(setOf(schedule), monday(17), null, monday(16, 59)))
+        assertEquals(emptySet<BlockReason>(), reasonsAt(setOf(schedule), monday(17), null, monday(17)))
+        assertEquals(setOf(nfc), reasonsAt(setOf(nfc, schedule), monday(17), null, monday(17)))
+        assertEquals(setOf(nfc), reasonsAt(setOf(nfc), null, null, monday(17)))
+        assertEquals(setOf(schedule), reasonsAt(setOf(schedule), null, null, monday(17)))
     }
 
     @Test
-    fun blockIsActiveWithNfcOnOrAPeriodRunning() {
-        assertTrue(isBlockActive(nfcOn = true, emptyList(), monday(10)))
-        assertTrue(isBlockActive(nfcOn = false, listOf(work), monday(10)))
-        assertFalse(isBlockActive(nfcOn = false, listOf(work), monday(18)))
+    fun limitReasonLastsUntilMidnight() {
+        val midnight = monday(0).plusDays(1)
+        assertEquals(setOf(limit), reasonsAt(setOf(limit), null, midnight, monday(23, 59)))
+        assertEquals(emptySet<BlockReason>(), reasonsAt(setOf(limit), null, midnight, midnight))
+        assertEquals(setOf(limit), reasonsAt(setOf(schedule, limit), monday(17), midnight, monday(17)))
+    }
+
+    @Test
+    fun blockIsActiveWithNfcOnOrAPeriodRunningOrALimitRunOut() {
+        assertTrue(isBlockActive(nfcOn = true, emptyList(), monday(10), limitReached = false))
+        assertTrue(isBlockActive(nfcOn = false, listOf(work), monday(10), limitReached = false))
+        assertTrue(isBlockActive(nfcOn = false, emptyList(), monday(10), limitReached = true))
+        assertFalse(isBlockActive(nfcOn = false, listOf(work), monday(18), limitReached = false))
+    }
+
+    @Test
+    fun limitBlockEndsAtMidnight() {
+        val midnight = monday(0).plusDays(1)
+        assertEquals(midnight, blockEnd("a", emptyList(), midnight, monday(10)))
+    }
+
+    @Test
+    fun limitAndPeriodThatFollowOnCountAsOne() {
+        val midnight = monday(0).plusDays(1)
+        // The schedule ends at 17:00, but the limit lasts until midnight.
+        assertEquals(midnight, blockEnd("a", listOf(work), midnight, monday(10)))
+        // A night period that starts before midnight carries on after it.
+        assertEquals(monday(7).plusDays(1), blockEnd("a", listOf(night), midnight, monday(10)))
+    }
+
+    @Test
+    fun nothingBlockingEndsNow() {
+        assertEquals(monday(18), blockEnd("a", listOf(work), null, monday(18)))
     }
 
     @Test

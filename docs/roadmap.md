@@ -40,7 +40,7 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 ## 6. Daily limits
 - [x] Create limits for one app or a group
 - [x] Show time used today
-- [ ] Block when the limit runs out, even if the app is open
+- [x] Block when the limit runs out, even if the app is open
 - [ ] Warning 5 minutes before the limit runs out
 
 ## 7. Polish

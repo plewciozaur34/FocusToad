@@ -5,13 +5,15 @@ import java.time.DayOfWeek
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BlockRulesTest {
     private val nfcApps = setOf("com.example.video")
     private val noPeriods = emptyList<SchedulePeriod>()
+    private val noLimits = emptySet<String>()
+
+    private fun assertNothing(reasons: Set<BlockReason>) = assertEquals(emptySet<BlockReason>(), reasons)
 
     // 14 December 2026 is a Monday.
     private val now = LocalDateTime.of(2026, 12, 14, 10, 0)
@@ -21,52 +23,67 @@ class BlockRulesTest {
 
     @Test
     fun chosenAppIsBlockedWhileNfcIsOn() {
-        assertEquals(BlockReason.NFC, blockReason("com.example.video", nfcOn = true, nfcApps, noPeriods, now, onBreak = false, resetDue = false))
+        assertEquals(setOf(BlockReason.NFC), blockReasons("com.example.video", nfcOn = true, nfcApps, noPeriods, noLimits, now, onBreak = false, resetDue = false))
     }
 
     @Test
     fun chosenAppIsAllowedWhileNfcIsOff() {
-        assertNull(blockReason("com.example.video", nfcOn = false, nfcApps, noPeriods, now, onBreak = false, resetDue = false))
+        assertNothing(blockReasons("com.example.video", nfcOn = false, nfcApps, noPeriods, noLimits, now, onBreak = false, resetDue = false))
     }
 
     @Test
     fun otherAppIsAllowed() {
-        assertNull(blockReason("com.example.maps", nfcOn = true, nfcApps, noPeriods, now, onBreak = false, resetDue = false))
+        assertNothing(blockReasons("com.example.maps", nfcOn = true, nfcApps, noPeriods, noLimits, now, onBreak = false, resetDue = false))
     }
 
     @Test
     fun nothingIsBlockedWhenNoAppsAreChosen() {
-        assertNull(blockReason("com.example.video", nfcOn = true, emptySet(), noPeriods, now, onBreak = false, resetDue = false))
+        assertNothing(blockReasons("com.example.video", nfcOn = true, emptySet(), noPeriods, noLimits, now, onBreak = false, resetDue = false))
     }
 
     @Test
     fun nothingIsBlockedDuringABreak() {
-        assertNull(blockReason("com.example.video", nfcOn = true, nfcApps, noPeriods, now, onBreak = true, resetDue = false))
+        assertNothing(blockReasons("com.example.video", nfcOn = true, nfcApps, noPeriods, noLimits, now, onBreak = true, resetDue = false))
     }
 
     @Test
     fun nothingIsBlockedOnceALostTagResetIsDue() {
-        assertNull(blockReason("com.example.video", nfcOn = true, nfcApps, noPeriods, now, onBreak = false, resetDue = true))
+        assertNothing(blockReasons("com.example.video", nfcOn = true, nfcApps, noPeriods, noLimits, now, onBreak = false, resetDue = true))
     }
 
     @Test
     fun scheduledAppIsBlockedWithoutNfc() {
-        assertEquals(BlockReason.SCHEDULE, blockReason("com.example.video", nfcOn = false, nfcApps, periods, now, onBreak = false, resetDue = false))
+        assertEquals(setOf(BlockReason.SCHEDULE), blockReasons("com.example.video", nfcOn = false, nfcApps, periods, noLimits, now, onBreak = false, resetDue = false))
     }
 
     @Test
     fun appBlockedByBothSaysSo() {
-        assertEquals(BlockReason.NFC_AND_SCHEDULE, blockReason("com.example.video", nfcOn = true, nfcApps, periods, now, onBreak = false, resetDue = false))
+        assertEquals(setOf(BlockReason.NFC, BlockReason.SCHEDULE), blockReasons("com.example.video", nfcOn = true, nfcApps, periods, noLimits, now, onBreak = false, resetDue = false))
     }
 
     @Test
     fun lostTagResetDoesNotLiftTheSchedule() {
-        assertEquals(BlockReason.SCHEDULE, blockReason("com.example.video", nfcOn = true, nfcApps, periods, now, onBreak = false, resetDue = true))
+        assertEquals(setOf(BlockReason.SCHEDULE), blockReasons("com.example.video", nfcOn = true, nfcApps, periods, noLimits, now, onBreak = false, resetDue = true))
     }
 
     @Test
     fun breakPausesTheScheduleToo() {
-        assertNull(blockReason("com.example.video", nfcOn = false, nfcApps, periods, now, onBreak = true, resetDue = false))
+        assertNothing(blockReasons("com.example.video", nfcOn = false, nfcApps, periods, noLimits, now, onBreak = true, resetDue = false))
+    }
+
+    @Test
+    fun appWhoseLimitRanOutIsBlocked() {
+        assertEquals(setOf(BlockReason.LIMIT), blockReasons("com.example.video", nfcOn = false, nfcApps, noPeriods, setOf("com.example.video"), now, onBreak = false, resetDue = false))
+    }
+
+    @Test
+    fun everyRuleThatBlocksIsNamed() {
+        assertEquals(BlockReason.entries.toSet(), blockReasons("com.example.video", nfcOn = true, nfcApps, periods, setOf("com.example.video"), now, onBreak = false, resetDue = false))
+    }
+
+    @Test
+    fun breakPausesARunOutLimitToo() {
+        assertNothing(blockReasons("com.example.video", nfcOn = false, nfcApps, noPeriods, setOf("com.example.video"), now, onBreak = true, resetDue = false))
     }
 
     @Test

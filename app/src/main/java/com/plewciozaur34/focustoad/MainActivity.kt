@@ -31,6 +31,7 @@ import com.plewciozaur34.focustoad.blocking.BreakStore
 import com.plewciozaur34.focustoad.blocking.EmergencyBreak
 import com.plewciozaur34.focustoad.blocking.ResetRequest
 import com.plewciozaur34.focustoad.blocking.isBlockActive
+import com.plewciozaur34.focustoad.blocking.isLimitReached
 import com.plewciozaur34.focustoad.nfc.NfcAvailability
 import com.plewciozaur34.focustoad.nfc.RegisterResult
 import com.plewciozaur34.focustoad.nfc.TagUiState
@@ -43,6 +44,7 @@ import com.plewciozaur34.focustoad.permissions.isUsageAccessAllowed
 import com.plewciozaur34.focustoad.permissions.missingSteps
 import com.plewciozaur34.focustoad.permissions.settingsIntent
 import com.plewciozaur34.focustoad.limit.LimitStore
+import com.plewciozaur34.focustoad.limit.readUsedToday
 import com.plewciozaur34.focustoad.schedule.ScheduleStore
 import com.plewciozaur34.focustoad.settings.Settings
 import com.plewciozaur34.focustoad.settings.SettingsStore
@@ -115,8 +117,13 @@ class MainActivity : ComponentActivity() {
         val limitStore = LimitStore(this)
         val savedBreaks = breakStore.lastBreak.map(::SavedBreak)
         // Read at the moment of saving, so a block that has just started counts.
-        val blockActive = combine(nfcAppsStore.isOn, scheduleStore.periods) { nfcOn, periods ->
-            isBlockActive(nfcOn, periods, LocalDateTime.now())
+        val blockActive = combine(
+            nfcAppsStore.isOn, scheduleStore.periods, limitStore.limits
+        ) { nfcOn, periods, limits ->
+            val now = LocalDateTime.now()
+            val used = readUsedToday(this)
+            val limitReached = limits.any { isLimitReached(it, used, now.dayOfWeek) }
+            isBlockActive(nfcOn, periods, now, limitReached)
         }
         refreshPermissions()
         // Also here, so a due reset shows at once, even with the accessibility service off.

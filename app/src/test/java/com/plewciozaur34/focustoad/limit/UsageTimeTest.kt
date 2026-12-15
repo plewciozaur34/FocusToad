@@ -1,6 +1,9 @@
 package com.plewciozaur34.focustoad.limit
 
+import com.plewciozaur34.focustoad.blocking.isLimitReached
 import com.plewciozaur34.focustoad.blocking.limitAppliesOn
+import com.plewciozaur34.focustoad.blocking.limitTimeLeftMs
+import com.plewciozaur34.focustoad.blocking.limitedApps
 import com.plewciozaur34.focustoad.blocking.usedMinutes
 import java.time.DayOfWeek
 import org.junit.Assert.assertEquals
@@ -127,5 +130,44 @@ class UsageTimeTest {
         assertTrue(limitAppliesOn(limit, DayOfWeek.MONDAY))
         assertFalse(limitAppliesOn(limit, DayOfWeek.TUESDAY))
         assertFalse(limitAppliesOn(limit.copy(enabled = false), DayOfWeek.MONDAY))
+    }
+
+    @Test
+    fun aLimitRunsOutWhenItsTimeIsUsedUp() {
+        val justUnder = mapOf("a" to 20 * minute, "b" to 10 * minute - 1)
+        val exactly = mapOf("a" to 20 * minute, "b" to 10 * minute)
+        assertFalse(isLimitReached(limit, justUnder, DayOfWeek.MONDAY))
+        assertTrue(isLimitReached(limit, exactly, DayOfWeek.MONDAY))
+    }
+
+    @Test
+    fun aLimitDoesNotRunOutOnOtherDaysOrWhenOff() {
+        val used = mapOf("a" to 60 * minute)
+        assertFalse(isLimitReached(limit, used, DayOfWeek.TUESDAY))
+        assertFalse(isLimitReached(limit.copy(enabled = false), used, DayOfWeek.MONDAY))
+    }
+
+    @Test
+    fun allAppsOfARunOutGroupAreLimited() {
+        val other = DailyLimit(minutes = 60, apps = setOf("c"))
+        val used = mapOf("a" to 30 * minute, "c" to 30 * minute)
+        assertEquals(setOf("a", "b"), limitedApps(listOf(limit, other), used, DayOfWeek.MONDAY))
+    }
+
+    @Test
+    fun timeLeftIsTheLeastOfTheAppsLimits() {
+        val single = DailyLimit(minutes = 15, apps = setOf("a"))
+        val used = mapOf("a" to 10 * minute)
+        assertEquals(5 * minute, limitTimeLeftMs("a", listOf(limit, single), used, DayOfWeek.MONDAY))
+        assertEquals(20 * minute, limitTimeLeftMs("b", listOf(limit, single), used, DayOfWeek.MONDAY))
+        assertEquals(null, limitTimeLeftMs("c", listOf(limit, single), used, DayOfWeek.MONDAY))
+        // On Tuesday only the single-app limit counts.
+        assertEquals(null, limitTimeLeftMs("b", listOf(limit, single), used, DayOfWeek.TUESDAY))
+    }
+
+    @Test
+    fun timeLeftIsZeroOrLessOnceRunOut() {
+        val used = mapOf("a" to 31 * minute)
+        assertEquals(-minute, limitTimeLeftMs("a", listOf(limit), used, DayOfWeek.MONDAY))
     }
 }

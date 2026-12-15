@@ -48,9 +48,12 @@ Example: "Work", Monday to Friday, 9:00–17:00, blocks Instagram and YouTube.
 - Each limit has an on/off switch. A limit that is off limits nothing.
 - A limit is added, changed or deleted on its own screen. Changes are kept when you press Save; going back throws them away. Deleting asks first.
 - Once a limit's time has run out for the day, it can only be made stricter until midnight: you can add apps and days and lower the time, but not change its name, raise the time, remove apps or days, switch it off or delete it.
-- Each limit shows the time used today, for example "Used today: 18 min of 30 min". The apps of a group add up. An app counts while it is on screen, and stops when you leave it or the screen goes off. The count is read again each minute while the tab is open.
+- Each limit shows the time used today, for example "Used today: 18 min of 30 min". The apps of a group add up. An app counts while it is on screen, and stops when you leave it or the screen goes off. The count is read again each minute while FocusToad is open.
 - On a day the limit doesn't apply, it says "Not limited today" instead. A limit that is off shows no time. Without usage access, it says to allow it.
 - Used time resets at midnight.
+- Once a limit's time has run out, its apps are blocked until midnight. An app that is open when it runs out is covered straight away. With several limits for one app, the first to run out blocks it.
+- A limit that has run out counts as an active block: the emergency break can pause it, and the break length cannot be changed.
+- Without usage access, time cannot be counted, so limits block nothing.
 
 ### Settings
 
@@ -66,11 +69,11 @@ Opening a blocked app shows a full screen with:
 
 - a full-screen PNG picture built into the app, with a day version and a night version (the same pictures for every type of block), with the text written on top,
 - a message picked at random from a short list, with one list for day and one for night, for example "Ribbit. Back to work.",
-- why the app is blocked (NFC, schedule or daily limit). If the NFC tag and a period both block it, it names both,
-- when it unblocks. For a schedule, periods that overlap or follow straight on from each other count as one. If they leave no gap for over a week, it says the app stays blocked,
+- why the app is blocked (NFC, schedule or daily limit). If more than one blocks it, it names them all,
+- when it unblocks. A daily limit blocks until midnight. Periods and a run-out limit that overlap or follow straight on from each other count as one. If they leave no gap for over a week, it says the app stays blocked,
 - a button to go to the home screen.
 
-If the screen is still open when the period ends, it closes. If the NFC tag blocks the app too, it changes to the NFC block.
+If the screen is still open when the period ends, or at midnight for a limit, it closes. If something else still blocks the app, it changes to name only that.
 
 ### Permission walkthrough
 
@@ -158,7 +161,7 @@ Daily limit ──┘            │
 |---|---|
 | NFC handling | Reads the tag, checks it is the registered one, switches NFC blocking. Works when FocusToad is closed, as long as the phone is unlocked. |
 | Rules | One place that answers "is this app blocked right now?" from the NFC state, schedules, limits and emergency break. |
-| Accessibility Service | Notices which app is in the foreground and shows the blocked screen. Must also act when time runs out while an app is already open. |
+| Accessibility Service | Notices which app is in the foreground and shows the blocked screen. While an app with a limit is open, it reads the time used again just before the limit would run out (at least each minute), and covers the app once it has. |
 | Usage tracking | Reads how long each app was used today, using Android's usage statistics. |
 | Storage | Keeps settings and state on the phone, so they survive a restart. |
 | UI | Kotlin and Jetpack Compose. |

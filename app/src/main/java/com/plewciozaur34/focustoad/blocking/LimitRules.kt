@@ -8,12 +8,41 @@ private const val MS_PER_MINUTE = 60_000L
 /** Whether [limit] counts on [day]: it is switched on and [day] is one of its days. */
 fun limitAppliesOn(limit: DailyLimit, day: DayOfWeek): Boolean = limit.enabled && day in limit.days
 
+/** How long [limit]'s apps were used today, together, in milliseconds. */
+private fun usedMs(limit: DailyLimit, usedMsByApp: Map<String, Long>): Long =
+    limit.apps.sumOf { usedMsByApp[it] ?: 0L }
+
 /**
  * The whole minutes [limit]'s apps were used today, together, from [usedMsByApp]: how long each app
  * was in front since midnight.
  */
 fun usedMinutes(limit: DailyLimit, usedMsByApp: Map<String, Long>): Int =
-    (limit.apps.sumOf { usedMsByApp[it] ?: 0L } / MS_PER_MINUTE).toInt()
+    (usedMs(limit, usedMsByApp) / MS_PER_MINUTE).toInt()
+
+/** Whether [limit]'s time has run out on [day], after its apps were used for [usedMsByApp]. */
+fun isLimitReached(limit: DailyLimit, usedMsByApp: Map<String, Long>, day: DayOfWeek): Boolean =
+    limitAppliesOn(limit, day) && usedMs(limit, usedMsByApp) >= limit.minutes * MS_PER_MINUTE
+
+/** Every app whose limit, or one of whose limits, has run out on [day]. */
+fun limitedApps(
+    limits: List<DailyLimit>,
+    usedMsByApp: Map<String, Long>,
+    day: DayOfWeek
+): Set<String> =
+    limits.filter { isLimitReached(it, usedMsByApp, day) }.flatMap { it.apps }.toSet()
+
+/**
+ * How long [packageName] can still be used on [day], in milliseconds: the least time left of the
+ * limits it is in. Zero or less once one has run out. Null if no limit counts for it on [day].
+ */
+fun limitTimeLeftMs(
+    packageName: String,
+    limits: List<DailyLimit>,
+    usedMsByApp: Map<String, Long>,
+    day: DayOfWeek
+): Long? = limits
+    .filter { limitAppliesOn(it, day) && packageName in it.apps }
+    .minOfOrNull { it.minutes * MS_PER_MINUTE - usedMs(it, usedMsByApp) }
 
 /**
  * What [draft], an edited copy of [saved], may be saved as while [saved] is locked because its time
