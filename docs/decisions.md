@@ -264,3 +264,41 @@ Why things are the way they are. Add new entries at the bottom.
 | It also warns during an emergency break | My choice. Time used during a break still counts. |
 | The minutes in the title are not updated while it is shown | Updating would bring back a warning you swiped away. |
 | Which limits were warned about is kept in memory only | If the accessibility service restarts, a limit may warn a second time that day. Rare, and harmless. A warning left from before the restart is still taken away once it no longer applies. |
+
+## 2026-12-16: Pixel look design
+
+| Decision | Reason |
+|---|---|
+| Pixel buttons, cards, tabs and switches are drawn in code, not with image files | They follow the day and night colors by themselves and fit any size. Needs no new library. |
+| The pixel font is a file bundled with the app, not downloaded | Works offline and needs no new library. |
+| "Blocking now" becomes a gold badge, and daily limits get a usage bar | My choice, after seeing the mockups. |
+
+## 2026-12-16: Building the pixel look
+
+| Decision | Reason |
+|---|---|
+| The app screens have one plain color behind them, the blocked screen's background, instead of a picture | My choice. Calmer behind the pixel boxes, and one picture less to draw. |
+| The tab and settings icons are kept as they are | My choice. |
+| The earlier look is written down in issue #14 | So it can be brought back. |
+| The font file is named `pixelify_sans.ttf` | Android only accepts lowercase letters, digits and `_` in resource file names. |
+| The cards stay `surfaceContainer`, slightly lighter than Material's default | It matches the mockups and stands out on the sage background. |
+| Checkboxes, chips, text fields and dialogs stay Material, with the stepped corners and pixel font from the theme | They were not part of the mockups. Only buttons, cards, tabs and switches were redrawn. |
+
+## 2026-12-16: Trying Geist Pixel
+
+| Decision | Reason |
+|---|---|
+| Try Geist Pixel as the app font instead of Pixelify Sans | My choice, to compare the two. |
+| Pixelify Sans stays in the app, one line away in `Type.kt` | So it is easy to switch back. |
+| Geist Pixel's single weight is used for every weight, with its default square pixels | It has no bold. Letting Android make one would smear the pixels. |
+| The font file is named `geist_pixel.ttf` | Android only accepts lowercase letters, digits and `_` in resource file names. |
+
+## 2026-12-16: Trying VT323
+
+| Decision | Reason |
+|---|---|
+| Try VT323 as the app font instead of Geist Pixel | My choice, to compare them. |
+| Geist Pixel and Pixelify Sans stay in the app, one line away in `Type.kt` | So it is easy to switch back. |
+| VT323's single weight is used for every weight | It has no bold, same as Geist Pixel. |
+| The font file is renamed from `VT323-Regular.ttf` to `vt323.ttf` | Android only accepts lowercase letters, digits and `_` in resource file names. |
+| VT323 text is drawn 1.3 times bigger than Material's standard sizes, with Material's line heights kept unless a line would be shorter than the text (only the biggest styles) | Its capitals are 0.56 of the font size against Geist Pixel's 0.72, so text looked small. At 1.3 times it matches Geist Pixel in letter size and line height. |

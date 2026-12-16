@@ -55,3 +55,27 @@ val NightSurfaceContainerHigh = Color(0xFF473848)
 val NightSurfaceContainerHighest = Color(0xFF514153)
 val NightOutline = Color(0xFFAB947A)
 val NightOutlineVariant = Color(0xFF5E4C60)
+
+// Pixel look: the screen behind everything (the blocked screen's background), the dark outline of
+// every box, the light top edge and dark bottom shadow of buttons, and the gold of the selected tab
+// and badges.
+
+// Day
+val DayScreen = Color(0xFFB2BA90)
+val DayPixelOutline = Color(0xFF2E222F)
+val DayPurpleHighlight = Color(0xFF9A6AA3)
+val DayPurpleShadow = Color(0xFF45293F)
+val DayOliveContainerHighlight = Color(0xFFCDD3B0)
+val DayOliveContainerShadow = Color(0xFF8E9670)
+
+// Night
+val NightScreen = Color(0xFF2E222F)
+val NightPixelOutline = Color(0xFF120C12)
+val NightPurpleHighlight = Color(0xFFF8D6F9)
+val NightPurpleShadow = Color(0xFFB57FB8)
+val NightOliveContainerHighlight = Color(0xFF8A8950)
+val NightOliveContainerShadow = Color(0xFF45441F)
+
+// The same by day and night
+val Gold = Color(0xFFFBB954)
+val OnGold = Color(0xFF2E222F)

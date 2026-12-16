@@ -1,11 +1,10 @@
 package com.plewciozaur34.focustoad.ui.components
 
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 
 /** The main action on a screen. */
 @Composable
@@ -15,13 +14,13 @@ fun ToadButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    Button(
+    PixelPressable(
         onClick = onClick,
+        colors = primaryButtonColors(),
         modifier = modifier,
-        enabled = enabled,
-        shape = MaterialTheme.shapes.medium
+        enabled = enabled
     ) {
-        Text(text)
+        Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }
 
@@ -33,12 +32,12 @@ fun ToadSecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    FilledTonalButton(
+    PixelPressable(
         onClick = onClick,
+        colors = secondaryButtonColors(),
         modifier = modifier,
-        enabled = enabled,
-        shape = MaterialTheme.shapes.medium
+        enabled = enabled
     ) {
-        Text(text)
+        Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }

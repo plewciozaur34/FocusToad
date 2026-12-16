@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
@@ -68,15 +69,30 @@ fun BlockedScreen(
                 .padding(24.dp)
         ) {
             // A card keeps the text readable, whatever the picture looks like.
+            // Each line is as wide as the card, so a short one is centered in the card too. The
+            // button keeps its own width and is centered.
             ToadCard {
                 Text(
                     message,
+                    modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.headlineMedium,
                     textAlign = TextAlign.Center
                 )
-                Text(stringResource(why), textAlign = TextAlign.Center)
-                Text(untilText(reasons, until, now.toLocalDate()), textAlign = TextAlign.Center)
-                ToadButton(stringResource(R.string.go_home), onClick = onGoHome)
+                Text(
+                    stringResource(why),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    untilText(reasons, until, now.toLocalDate()),
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
+                ToadButton(
+                    stringResource(R.string.go_home),
+                    onClick = onGoHome,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
             }
         }
     }

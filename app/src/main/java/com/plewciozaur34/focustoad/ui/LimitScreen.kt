@@ -18,6 +18,7 @@ import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
 import com.plewciozaur34.focustoad.ui.components.ToadSwitch
+import com.plewciozaur34.focustoad.ui.components.ToadUsageBar
 import java.time.DayOfWeek
 
 /**
@@ -102,13 +103,17 @@ private fun LimitCard(
             !limit.enabled -> Text(stringResource(R.string.limit_off))
             !limitAppliesOn(limit, today) -> Text(stringResource(R.string.limit_not_today))
             !usageAccess -> Text(stringResource(R.string.limit_no_usage_access))
-            usedMsByApp != null -> Text(
-                stringResource(
-                    R.string.limit_used,
-                    durationText(usedMinutes(limit, usedMsByApp)),
-                    durationText(limit.minutes)
+            usedMsByApp != null -> {
+                val used = usedMinutes(limit, usedMsByApp)
+                Text(
+                    stringResource(
+                        R.string.limit_used,
+                        durationText(used),
+                        durationText(limit.minutes)
+                    )
                 )
-            )
+                ToadUsageBar(used = used, total = limit.minutes)
+            }
         }
         ToadSecondaryButton(stringResource(R.string.limit_edit), onClick = onEdit)
     }

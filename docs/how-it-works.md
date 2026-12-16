@@ -86,14 +86,12 @@ If the screen is still open when the period ends, or at midnight for a limit, it
 The theme is a wizard toad, with colors taken from the app icon: the purple of its hat, the olive of its skin, brown and gold, on sage by day and dark plum by night. The colors may still change (issue #2 in [ISSUES.md](../ISSUES.md)).
 
 - **Day** is light and **night** is dark. You set when night starts and ends in settings; the phone's dark mode is ignored. Night may run over midnight. If it starts and ends at the same time, it is always day. An open screen changes within a minute of the set time.
-- Each has its own background picture, drawn by you. Buttons and other colors change along with it.
+- Each has its own background color behind the app screens: the same plain color as the blocked screen's background (sage by day, dark plum at night). Buttons and other colors change along with it.
 
 ### Pictures needed
 
 | Picture | Used for |
 |---|---|
-| Day background | App screens during the day |
-| Night background | App screens at night |
 | Day blocked screen | Blocked screen during the day |
 | Night blocked screen | Blocked screen at night |
 
@@ -101,13 +99,26 @@ Placeholders are used until the real ones are ready.
 
 ### Changing the look later
 
-A cozy, pixel-game style is planned for later. To make that a swap and not a rewrite:
+The pixel-game look is built so it can be changed again in one place:
 
 - Colors, fonts and corner shapes are defined only in the theme files (`ui/theme/`). Screens never set their own.
 - Buttons, cards and tabs are FocusToad's own components, used by every screen, so restyling one changes it everywhere.
-- Pictures are separate files that can be replaced without touching code.
+- The blocked-screen pictures are separate files that can be replaced without touching code.
 - All text, including the random messages, lives in `strings.xml`.
 - Android's automatic wallpaper-based colors (dynamic color) are turned off, so the toad colors always show.
+
+#### The pixel look
+
+- **Pixel unit:** everything is drawn on a grid of about 3 dp, rounded to whole screen pixels so edges stay sharp.
+- **Corners:** square steps instead of curves, used for buttons, cards, tabs, dialogs and text fields.
+- **Buttons:** a dark outline, a light line along the top and a darker shadow along the bottom. Pressed, a button sinks down and loses its shadow. The main button is purple, the others olive. A greyed-out button is flat, with no highlight or shadow.
+- **Tabs:** separate pixel boxes in the bottom bar. The selected tab is gold and sticks up higher than the others.
+- **Switches:** a square track with a square knob. A switch that cannot be changed during a block is darker.
+- **Text:** a pixel font, bundled with the app, for all text. VT323 is being tried, 1.3 times bigger than Material's standard sizes so it looks as big as the fonts before; Geist Pixel and Pixelify Sans, tried before, are kept in the app to switch back to.
+- **"Blocking now":** shown as a small gold badge on a schedule period, instead of plain text.
+- **Usage bar:** under "Used today" on a daily limit, a bar of 10 blocks fills up as the time is used.
+- **Icons:** the tab and settings icons stay as they are.
+- **Screen background:** one plain color, the same as the blocked screen's background.
 
 ## Blocking rules
 

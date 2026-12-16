@@ -44,8 +44,8 @@ Work on one item at a time, and tick it off once it has been tested (see "Workin
 - [x] Warning 5 minutes before the limit runs out
 
 ## 7. Polish
-- [ ] Add the real background and blocked-screen pictures (day and night)
+- [x] Cozy pixel-game look (pixel font, pixel-art buttons)
+- [ ] Add the real blocked-screen pictures (day and night). The app screens have a plain color instead of a picture; the unused `background_day.png` and `background_night.png` stay in `res/drawable-nodpi` only to switch back (issue #14).
 
 ## Later ideas
-- Cozy pixel-game look (pixel font, pixel-art buttons)
 - Protection against disabling or uninstalling the app during a block

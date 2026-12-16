@@ -13,6 +13,7 @@ import com.plewciozaur34.focustoad.R
 import com.plewciozaur34.focustoad.apps.InstalledApp
 import com.plewciozaur34.focustoad.blocking.isPeriodActive
 import com.plewciozaur34.focustoad.schedule.SchedulePeriod
+import com.plewciozaur34.focustoad.ui.components.ToadBadge
 import com.plewciozaur34.focustoad.ui.components.ToadButton
 import com.plewciozaur34.focustoad.ui.components.ToadCard
 import com.plewciozaur34.focustoad.ui.components.ToadSecondaryButton
@@ -92,7 +93,7 @@ private fun PeriodCard(
             Text(names.ifEmpty { stringResource(R.string.schedule_no_apps) })
         }
         if (!period.enabled) Text(stringResource(R.string.schedule_off))
-        if (blocking) Text(stringResource(R.string.schedule_blocking))
+        if (blocking) ToadBadge(stringResource(R.string.schedule_blocking))
         ToadSecondaryButton(stringResource(R.string.schedule_edit), onClick = onEdit)
     }
 }

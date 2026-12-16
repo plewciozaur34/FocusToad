@@ -75,6 +75,19 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Found:** 2026-12-15
 - **Details:** Time used today counts an app from when it opens until it closes or the screen goes off. If the phone switches off without telling Android (for example an empty battery) while an app is open, the app may keep counting until the next screen-off, so a limit could run out early. Not seen on the phone. Fix if it happens: stop counting every app at a boot event.
 
+### #14: The look before the pixel style
+- **Type:** task
+- **Found:** 2026-12-16
+- **Details:** Kept so the earlier, rounded Material look can be brought back. The whole code of that look is in commit `bdadf5e`: the files in `ui/theme/` and `ui/components/`, and `ui/components/ToadScaffold.kt` for the background pictures. The colors in `ui/theme/Color.kt` were not changed by the pixel style; only new ones were added.
+- **Shapes** (`Shape.kt`): soft round corners. Small `8.dp`, medium `14.dp` (buttons, chips, text fields), large `20.dp` (cards, dialogs).
+- **Text** (`Type.kt`): the phone's default font. Material's standard sizes, with only `bodyLarge` set: 16 sp, line height 24 sp, letter spacing 0.5 sp.
+- **Buttons:** Material `Button` for main actions (`primary` purple), `FilledTonalButton` for others (`secondaryContainer`), with medium corners. Icon buttons were plain Material `IconButton`s with no box.
+- **Cards:** Material `Card`, large corners, default color `surfaceContainerHighest`, 16 dp padding.
+- **Tabs:** Material `NavigationBar`. The selected tab had a gold (`tertiaryContainer`) pill behind its icon, with `onTertiaryContainer` icon color.
+- **Switches:** Material `Switch`.
+- **Screen background:** the pictures `background_day.png` and `background_night.png` from `res/drawable-nodpi`, filling the screen behind a see-through `Scaffold`. Both files are still in `res/drawable-nodpi`, unused, so they can be put back.
+- **Schedule and limits:** "Blocking now" was plain text, and the time used today was text only, with no bar.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git
