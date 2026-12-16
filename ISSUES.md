@@ -88,6 +88,12 @@ Mixing themes is also an option, for example Moss with the pink highlight from L
 - **Screen background:** the pictures `background_day.png` and `background_night.png` from `res/drawable-nodpi`, filling the screen behind a see-through `Scaffold`. Both files are still in `res/drawable-nodpi`, unused, so they can be put back.
 - **Schedule and limits:** "Blocking now" was plain text, and the time used today was text only, with no bar.
 
+### #15: An open app is not covered when its limit runs out, after the screen was off
+- **Type:** bug
+- **Found:** 2026-12-16
+- **Details:** Discord was left open with a 5-minute limit. The screen went off for a moment and back on, and Discord stayed uncovered past its limit. It was only blocked once it was left and opened again, by then at 9 of 5 minutes. Without the screen going off, an app open when its limit runs out is covered as it should be.
+- **Tried so far:** The limit check follows the app the accessibility service last noticed, which may be out of date after the screen was off. A fix that took the open apps from the usage events, and checked again when the screen came on or the phone was unlocked, still failed with the screen going off. It was undone, and the cause is still unknown. Next step: log what the phone reports (usage events, noticed apps, screen-on and unlock signals) during a failing test, and read it in Logcat.
+
 ## Done
 
 ### #1: Decide which `.idea` files belong in git
